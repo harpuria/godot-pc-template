@@ -1,43 +1,41 @@
 # PC 배포 안내
 
-이 문서는 빌드와 배포 준비 절차다. 현재 실행한 검증 범위는 [template/VALIDATION](template/VALIDATION.md)이 기준이다. 실제 스토어 업로드·서명·공증은 게임별 계정과 식별자를 준비한 뒤 수행한다.
+실행 파일 빌드부터 코드 서명·공증·스토어 업로드까지의 준비 절차를 다룬다. 템플릿 자체의 실제 검증 범위는 [검증 기록](template/VALIDATION.md)을 참고하며, 서명 인증서와 스토어 계정은 게임별로 별도 준비한다.
 
-## 공통 설정
+## 공통 준비 절차
 
-1. Godot **4.7.2 Standard**와 **4.7.2 PC export templates**를 준비한다. 메뉴는 **Editor → Manage Export Templates**다.
-2. `config/game.cfg`의 게임 이름, 숫자 버전, 고정 저장 경로, 실행 파일 이름, macOS bundle ID와 `main_scene="res://game/main.tscn"`을 설정한다. 아이콘은 [자주 하는 작업](HOWTO.md#앱-아이콘-바꾸기)을 따른다.
-3. 공개 게임 배포는 `[export] exclude_demo=true`로 두고, 게임 JSON·CSV 등의 파일은 `extra_include_filter`로 지정한다. 데모 장면·음원을 개발 저장소에서 지울 필요는 없다.
-4. 설정을 반영한다.
+1. **Godot 4.7.2 Standard**와 **4.7.2 PC export templates**를 설치한다(**Editor → Manage Export Templates**).
+2. `config/game.cfg`에서 게임 이름, 숫자 버전, 고정 세이브 폴더(`data_directory`), 실행 파일명, macOS 번들 ID, `main_scene="res://game/main.tscn"`을 설정한다(아이콘 교체는 [자주 하는 작업](HOWTO.md#앱-아이콘-바꾸기) 참고).
+3. 출시 빌드에서는 `[export] exclude_demo=true`로 설정하고, 게임에서 읽는 JSON·CSV 파일은 `extra_include_filter`에 추가한다(저장소에서 데모 파일을 직접 지울 필요는 없다).
+4. 아래 명령으로 프로젝트 설정과 프리셋을 갱신한다.
 
 ```bash
 godot --headless --path . --script res://tools/configure.gd
 ```
 
-5. export된 파일로 각 OS의 새 사용자, 저장·불러오기·입력·화면 설정과 종료를 확인한다.
+5. 생성된 실행 파일로 각 OS에서 첫 실행, 저장·불러오기, 입력·화면 설정, 종료 흐름을 점검한다.
 
-configure는 `build/` 아래 출력 폴더도 만든다. 새로 받은 저장소에서 configure 없이 export하면 "The given export path doesn't exist" 오류가 난다.
+> `configure.gd`가 `build/` 하위 출력 폴더를 생성하므로, 새로 클론한 저장소에서 `configure.gd` 없이 바로 export하면 `"The given export path doesn't exist"` 오류가 발생한다.
 
-템플릿 기본값은 데모를 포함한 시작 프로젝트다. 실행 파일 생성 자체와 게임의 최종 출시는 별도의 완료 조건이다.
+## 기본 Export Preset
 
-## Preset
-
-| 이름 | feature | 기본 출력 |
+| 프리셋 이름 | 채널 feature | 기본 출력 경로 |
 | --- | --- | --- |
-| Windows Standalone | standalone | `build/windows/standalone/pc-template.exe` 및 `.pck` |
-| Windows Itch | itch | `build/windows/itch/pc-template.exe` 및 `.pck` |
-| Windows Steam | steam | `build/windows/steam/pc-template.exe` 및 `.pck` |
-| macOS Standalone | standalone | `build/macos/standalone/pc-template.zip` |
-| macOS Itch | itch | `build/macos/itch/pc-template.zip` |
-| macOS Steam | steam | `build/macos/steam/pc-template.zip` |
-| Linux Standalone | standalone | `build/linux/standalone/pc-template.x86_64` 및 `.pck` |
-| Linux Itch | itch | `build/linux/itch/pc-template.x86_64` 및 `.pck` |
-| Linux Steam | steam | `build/linux/steam/pc-template.x86_64` 및 `.pck` |
+| `Windows Standalone` | `standalone` | `build/windows/standalone/pc-template.exe` 및 `.pck` |
+| `Windows Itch` | `itch` | `build/windows/itch/pc-template.exe` 및 `.pck` |
+| `Windows Steam` | `steam` | `build/windows/steam/pc-template.exe` 및 `.pck` |
+| `macOS Standalone` | `standalone` | `build/macos/standalone/pc-template.zip` |
+| `macOS Itch` | `itch` | `build/macos/itch/pc-template.zip` |
+| `macOS Steam` | `steam` | `build/macos/steam/pc-template.zip` |
+| `Linux Standalone` | `standalone` | `build/linux/standalone/pc-template.x86_64` 및 `.pck` |
+| `Linux Itch` | `itch` | `build/linux/itch/pc-template.x86_64` 및 `.pck` |
+| `Linux Steam` | `steam` | `build/linux/steam/pc-template.x86_64` 및 `.pck` |
 
-`executable_name`을 바꾸면 출력 파일명도 configure가 갱신한다. Windows·Linux는 `.pck`를 별도로 두므로 폴더 전체를 배포한다. 실행 파일만 복사하지 않는다. 추가 native 라이브러리를 설치했다면 exporter가 만든 라이브러리도 함께 배포한다. [Godot Windows export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_windows.html)
+`executable_name`을 변경하고 `configure.gd`를 실행하면 출력 파일명도 함께 바뀐다. Windows와 Linux는 `.pck` 파일(및 추가 네이티브 라이브러리)이 실행 파일 옆에 생성되므로 실행 파일만 따로 복사하지 말고 **폴더 전체**를 배포한다([Godot Windows export 문서](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_windows.html)).
 
 ## Windows
 
-기본 대상은 x86_64다. Windows ARM native가 필요하면 별도 preset을 만들고 해당 엔진 template과 라이브러리 조합을 검증한다.
+기본 아키텍처는 `x86_64`다(ARM64 빌드가 필요하면 별도 프리셋과 템플릿·라이브러리 검증이 필요).
 
 ```bash
 godot --headless --path . --export-debug "Windows Standalone"
@@ -46,15 +44,13 @@ godot --headless --path . --export-release "Windows Itch"
 godot --headless --path . --export-release "Windows Steam"
 ```
 
-Editor와 export binary는 별개다. 사용자 PC에는 Godot 설치가 필요 없다. 실제 exe의 실행·파일 경로·종료와 게임패드를 Windows 기기에서 확인한다. 최저 OS·GPU 사양은 게임과 renderer에 맞춰 정하고 실제 검증한 값만 스토어에 게시한다.
-
-서명하지 않은 exe를 브라우저로 받으면(itch.io·단독 배포) SmartScreen이 "Windows의 PC 보호" 경고를 띄울 수 있다. 서명 전에는 게임 페이지에 실행 방법을 안내한다.
-
-기본 `codesign/enable=false`다. 공개 배포의 Authenticode 서명은 인증서와 Windows SDK SignTool 또는 지원하는 도구를 별도로 준비하여 preset에 설정한다. 인증서와 암호는 환경변수·Godot credential 저장소를 사용하며 Git에 넣지 않는다. 정확한 설정은 [Godot Windows 서명](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_windows.html#code-signing)을 따른다.
+- 사용자 PC에는 Godot 설치가 필요 없다. Windows 실기기에서 실행·세이브 경로·종료·게임패드 동작을 직접 확인하고, 실제 검증한 최소 OS·GPU 사양만 스토어에 기재한다.
+- 코드 서명(`codesign/enable`) 기본값은 `false`다. 미서명 `.exe`를 웹 브라우저로 내려받으면 Windows SmartScreen("Windows의 PC 보호") 경고가 뜰 수 있으므로, 서명 전 배포 시에는 실행 안내를 함께 적는다.
+- 공개 배포용 Authenticode 서명은 인증서와 Windows SDK `SignTool`을 준비해 프리셋에 연결하며, 인증서·암호는 환경 변수나 Godot 자격 증명 저장소에만 두고 Git에 커밋하지 않는다([Godot Windows 서명 문서](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_windows.html#code-signing)).
 
 ## macOS
 
-기본 대상은 `universal`이다. 공식 templates의 Universal 2 `.app`은 Intel x86_64와 Apple Silicon arm64를 지원한다. ZIP 출력은 앱 번들의 실행 권한을 보존하는 배포 경로다. [Godot macOS export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html)
+기본 아키텍처는 Intel(`x86_64`)과 Apple Silicon(`arm64`)을 모두 지원하는 `universal`이며, 앱 번들의 실행 권한이 유지되도록 `.zip`으로 내보낸다([Godot macOS export 문서](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html)).
 
 ```bash
 godot --headless --path . --export-debug "macOS Standalone"
@@ -63,17 +59,13 @@ godot --headless --path . --export-release "macOS Itch"
 godot --headless --path . --export-release "macOS Steam"
 ```
 
-기본 preset은 **Built-in ad-hoc 서명**, **공증 꺼짐**이다. 로컬 개발에 쓰는 초기값이며 공개 다운로드 배포용 Developer ID 서명·공증이 아니다. 공개 배포에서는 Apple Developer ID, 서명 도구와 notarization을 설정하고 결과를 확인한다. 인증서·토큰은 저장소 밖에 두며 native 라이브러리도 서명과 architecture 일치를 검증한다.
-
-브라우저로 받은 ZIP(itch.io 브라우저 다운로드·단독 배포)은 quarantine 속성이 붙는다. ad-hoc 서명·미공증 앱은 Gatekeeper가 차단하고, 최근 macOS에서는 Finder의 우클릭 → 열기로도 열리지 않아 **시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기**를 거쳐야 한다. macOS를 공개 다운로드로 배포한다면 Developer ID 서명과 공증을 출시 조건으로 둔다.
-
-`.app` 번들과 내부 실행 파일 이름은 `executable_name`이 아니라 `[app] name`(프로젝트 이름)을 따른다. Steam macOS launch option은 이 `.app` 이름을 가리킨다.
-
-Godot 메뉴에서 서명 도구와 `Notarization`을 선택하고 배포 entitlement를 점검한다. 공증 완료 후 ticket stapling까지 수행한다. 전달된 ZIP을 다른 macOS 사용자 환경에서 내려받아 Gatekeeper 상태와 `.app` 실행을 확인한다. [Godot 서명·공증 절차](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html#code-signing-and-notarization)
+- 기본 프리셋은 로컬 테스트용 **Built-in ad-hoc 서명** 및 **공증(Notarization) 비활성** 상태다.
+- 웹 브라우저로 내려받은 ZIP에는 격리(`quarantine`) 속성이 붙어 미공증 앱 실행이 Gatekeeper에 차단된다(최신 macOS에서는 우클릭 열기도 막혀 **시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기**를 거쳐야 함). 공개 다운로드 배포 시에는 Apple Developer ID 서명·공증·티켓 스탬핑(stapling)을 거친 뒤 다른 Mac에서 실행을 확인한다([Godot macOS 서명·공증 문서](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html#code-signing-and-notarization)).
+- `.app` 번들 및 내부 바이너리 이름은 `executable_name`이 아니라 `[app] name`을 따르므로, Steamworks의 macOS 실행 경로(Launch Option)에는 이 `.app` 이름을 지정한다.
 
 ## Linux / Steam Deck
 
-기본 대상은 x86_64다. Steam Deck도 x86_64 Linux이므로 같은 빌드를 사용한다(Windows 빌드를 Proton으로 실행하는 방법도 있지만, Linux 빌드는 별도 호환 계층 없이 실행된다).
+기본 아키텍처는 `x86_64`이며, Steam Deck 역시 `x86_64` Linux이므로 호환 계층(Proton) 없이 네이티브로 실행된다.
 
 ```bash
 godot --headless --path . --export-debug "Linux Standalone"
@@ -82,21 +74,19 @@ godot --headless --path . --export-release "Linux Itch"
 godot --headless --path . --export-release "Linux Steam"
 ```
 
-Steam 배포는 Steamworks의 Linux launch option과 Linux 런타임(Steam Linux Runtime) 설정을 확인한다.
+- 직접 압축해 배포할 때는 실행 권한(`+x`)이 보존되는 `.tar.gz`를 쓰거나 `chmod +x` 안내를 덧붙인다.
+- Steam 배포 시에는 Steamworks에서 Linux Launch Option과 **Steam Linux Runtime** 설정을 확인한다.
+- Linux 데스크톱과 Steam Deck(게임 모드, 게임패드, 1280×800 화면)에서 실행을 점검한다(기본 세이브 위치: `~/.local/share/<data_directory>`).
 
-압축할 때 실행 권한이 유지되도록 `tar.gz`를 쓰거나, 받는 쪽에서 `chmod +x`가 필요할 수 있음을 안내한다. 실제 Linux 데스크톱과 Steam Deck(게임 모드·게임패드·화면 크기 1280×800)에서 실행을 확인한다. 저장 위치는 `~/.local/share/<data_directory>`다.
+## 단독 배포 (Standalone)
 
-## 스토어 없는 단독 배포
+스토어 없이 웹사이트나 직접 링크로 배포할 때는 `Standalone` 프리셋 산출물(Windows·Linux 폴더 또는 macOS ZIP)을 전달한다. 스토어 서비스는 자동으로 비활성(`available = false`) 처리되고 로컬 저장·설정·입력만으로 동작하며, 설치 폴더에 쓰기 권한이 없어도 `user://` 경로에 정상 저장된다.
 
-Standalone preset의 Windows·Linux 폴더 전체 또는 macOS ZIP을 웹사이트·다운로드 링크·물리 매체로 전달한다. 게임은 StoreService의 unavailable 상태를 허용하고 로컬 저장·설정·입력으로 동작한다. 설치 위치는 쓰기 가능하지 않아도 되며 `user://`에 데이터를 기록한다.
+게임 조작 안내와 `third_party/` 라이선스 고지문을 함께 동봉한다(자동 업데이터·설치 마법사·DRM은 필요 시 별도 구성).
 
-게임 README·조작법·Godot 및 추가 라이브러리 고지를 패키지에 함께 제공한다. 자동 업데이트·설치 프로그램·DRM은 포함되어 있지 않으므로 필요할 때 게임 배포 방식에 맞게 추가한다.
+## itch.io 배포
 
-## itch.io
-
-itch.io 배포는 별도 런타임 SDK가 필요 없다. Itch preset을 사용하고 게임 페이지에서 플랫폼과 다운로드 파일을 지정한다. Windows·Linux는 export 폴더를 올리고, macOS는 기본 ZIP을 그대로 업로드할 수 있다.
-
-butler를 사용하는 예시는 다음과 같다. `user/game`은 자신의 프로젝트로 교체한다. 이 명령은 실제 업로드하므로 배포 준비가 끝난 뒤 실행한다.
+itch.io는 별도 런타임 SDK가 필요 없다. `Itch` 프리셋으로 빌드한 Windows·Linux 폴더(또는 압축본)와 macOS ZIP을 웹에서 직접 올리거나 `butler`로 업로드한다(`user/game`을 본인 프로젝트 경로로 변경).
 
 ```bash
 butler push build/windows/itch user/game:windows --userversion 0.1.0
@@ -104,29 +94,27 @@ butler push build/macos/itch/pc-template.zip user/game:mac --userversion 0.1.0
 butler push build/linux/itch user/game:linux --userversion 0.1.0
 ```
 
-`--userversion`은 `config/game.cfg`의 `[app] version`과 맞춘다. 채널 이름과 업로드 버전은 게임의 배포 정책으로 정한다. 업로드 후 itch.io 앱 설치와 브라우저 다운로드를 각각 확인한다. butler는 폴더·ZIP을 받고 채널 이름에서 OS를 판별하므로 `windows`, `mac`, `linux`처럼 플랫폼이 분명한 이름을 사용한다. [butler 업로드 문서](https://itch.io/docs/butler/pushing.html)
+`--userversion`은 `config/game.cfg`의 `[app] version`과 맞추고, 채널 이름에는 `windows`·`mac`·`linux`처럼 OS가 드러나는 이름을 쓴다. 업로드 후 itch.io 앱 설치와 웹 브라우저 다운로드를 각각 확인한다([butler 문서](https://itch.io/docs/butler/pushing.html)).
 
-## Steam
+## Steam 배포
 
-Steam preset으로 export하고 Windows/macOS/Linux depot과 launch option을 Steamworks에 설정한다. Steam에서 판매·설치하는 것과 게임 내부 Steamworks API 연결은 별개의 설정이다. 업적·리더보드·overlay API가 필요할 때 [STEAM](STEAM.md)의 Adapter를 추가한다.
+`Steam` 프리셋으로 빌드하고 Steamworks에서 OS별 Depot과 Launch Option을 설정한다. Steam 스토어를 통한 배포 자체는 SDK 없이도 가능하며, 업적·리더보드·오버레이 연동이 필요할 때만 [Steam 안내](STEAM.md)에 따라 Adapter를 연결한다.
 
-SteamPipe 입력 예시는 [docs/distribution/README.md](distribution/README.md)를 따른다. 각 OS 결과물을 준비하고 template의 App ID·depot ID placeholder를 실제 값으로 바꾼다. macOS ZIP은 먼저 `.app`으로 풀어 depot content root에 배치한다. native SDK를 넣었다면 해당 플랫폼 라이브러리와 배포 고지를 포함한다.
+SteamPipe 업로드용 VDF 예시는 [docs/distribution/README.md](distribution/README.md)에 있다(macOS는 ZIP이 아니라 압축을 푼 `.app` 번들을 Depot 폴더에 배치해야 함).
 
-Steam Deck 호환성 검토를 받으려면 다음을 게임에서 준비한다. 템플릿은 1280×800 화면 확장, 게임패드 UI 탐색, pause·종료 흐름까지만 제공한다.
+Steam Deck 호환성 등급(Verified)을 목표로 할 때 게임에서 추가로 챙길 항목(템플릿은 1280×800 화면 확장, 패드 UI 탐색, 일시 정지·종료 흐름까지 기본 제공):
 
-- 게임패드만으로 모든 메뉴·설정·텍스트 입력을 조작할 수 있다. 텍스트 입력이 있다면 Steam의 화상 키보드 API를 Adapter에 추가한다.
-- 게임패드를 쓰는 중에는 키보드 이름 대신 컨트롤러 버튼 아이콘을 표시한다(`InputManager.device_changed`, `slot_events()` 활용).
-- 1280×800에서 기본 글자가 작지 않게 Theme 글꼴 크기를 정한다.
-- 별도 런처나 첫 실행 시 키보드 입력을 요구하지 않는다.
+- 모든 메뉴·설정·문자 입력을 패드만으로 조작할 수 있어야 한다(문자 입력이 있으면 Steam 화상 키보드 API 연동).
+- 패드 조작 중에는 키보드 키 이름 대신 컨트롤러 버튼 아이콘을 표시한다(`InputManager.device_changed`, `slot_events()` 활용).
+- 1280×800 화면에서 가독성이 떨어지지 않도록 Theme 글꼴 크기를 확보한다.
+- 외부 런처나 첫 실행 시 키보드 전용 입력을 요구하지 않는다.
 
-비공개 beta branch에서 설치·실행·업데이트·Cloud와 오프라인 동작을 확인한 뒤 배포 정책에 따라 게시한다. 업로드·게시를 템플릿 도구가 자동 수행하지 않는다. [SteamPipe 공식 안내](https://partner.steamgames.com/doc/sdk/uploading)
+비공개 베타 브랜치에서 설치·업데이트·클라우드·오프라인 실행을 먼저 검증한 뒤 공개 브랜치로 전환한다([SteamPipe 공식 문서](https://partner.steamgames.com/doc/sdk/uploading)).
 
-## 최종 결과물 확인
+## 출시 전 최종 체크리스트
 
-- Debug와 Release 각각을 실제 OS에서 실행한다. Release Mock은 성공할 수 없어야 한다.
-- Windows exe/pck/native 라이브러리, macOS `.app` 권한·서명·공증과 Intel/Apple Silicon 지원, Linux 실행 권한과 Steam Deck 실행을 확인한다.
-- 새 사용자 및 기존 저장 schema의 load·migration·종료 실패 UI를 확인한다.
-- `config/game.cfg`, 게임 JSON·CSV, 음원과 엔진 고지가 포함되고 tests/tools/문서/로컬 비밀 파일은 제외되어야 한다.
-- ESD API는 실제 테스트 계정으로, Cloud는 OS 간 동기화·충돌·오프라인 재접속으로 확인한다.
-
-모든 preset은 `all_resources`를 사용한다. 게임에 불필요한 다른 자산도 자동 제거되는 것은 아니므로 `extra_exclude_filter`와 패키지 내용을 검토한다. Steam 전용 addon은 `steam_only_filter="addons/godotsteam/*"` 같은 경로로 다른 채널에서 제외하고, 해당 SDK의 전역 초기화도 Steam feature로 제한한다.
+- 각 대상 OS에서 Debug와 Release 빌드를 직접 실행하고, Release 빌드에서 Mock이 비활성화되는지 확인한다.
+- Windows(`.exe` + `.pck` + 네이티브 DLL), macOS(`.app` 권한·서명·공증·Universal 실행), Linux(실행 권한·Steam Deck 구동)를 점검한다.
+- 신규 유저 상태와 기존 세이브 파일 마이그레이션, 저장 실패 시 대화상자 동작을 확인한다.
+- 패키지 안에 `config/game.cfg`, 게임 데이터, `third_party/*.txt` 라이선스 고지는 포함되고 `addons/godot_ai`, `tests`, `tools`, 문서, 로컬 비밀 파일은 제외되었는지 확인한다.
+- 모든 프리셋은 `all_resources` 모드를 쓰므로 불필요한 작업용 에셋은 `extra_exclude_filter`로 걸러내고, Steam 전용 플러그인은 `steam_only_filter="addons/godotsteam/*"` 등으로 타 채널 빌드에서 제외한다.
