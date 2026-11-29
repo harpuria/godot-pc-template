@@ -1,28 +1,30 @@
 # 선택적 Steam 연결 안내
 
-Steam 플러그인과 Steamworks SDK는 **설치되어 있지 않다**. 게임 코드는 배포 채널과 관계없이 `App.store`를 사용하고, 실제 Steam 업적·리더보드·오버레이는 아래 절차로 검증한 Adapter를 등록해야 동작한다. 등록 전에는 Debug에서 Mock, Release에서 "사용 불가"로 동작한다.
+템플릿에는 Steam 플러그인과 Steamworks SDK가 **기본 설치되어 있지 않다**. 게임 코드는 배포 채널과 무관하게 항상 `App.store`를 호출하며, 실제 Steam 업적·리더보드·오버레이는 아래 절차에 따라 검증된 `StoreAdapter`를 등록했을 때 활성화된다(미등록 시 Debug에서는 Mock, Release에서는 `available = false`로 동작).
 
-## 현재 API와 결과 의미
+## `App.store` API 요약
 
-| API | 의미 |
+| API | 설명 |
 | --- | --- |
-| `App.store.channel` | standalone / itch / steam 배포 채널 |
-| `available`, `supports(feature)` | 초기화된 Adapter와 현재 기능 지원 여부 |
-| `is_mock()` | Debug 연습 결과 구분 |
-| `user_id()` | 초기화된 Adapter가 제공하는 계정 식별자(사용 불가 시 `""`) |
-| `unlock_achievement(logical_id)` | 논리 업적 해제 요청 |
-| `submit_score(logical_id, score)` | 논리 리더보드에 정수 점수 제출 요청 |
-| `open_overlay("achievements"/"friends")` | SDK UI 표시 요청 |
-| `request_succeeded`, `request_failed` | 요청별 실제 완료·오류 |
-| `overlay_changed(open)` | SDK가 전달한 overlay 열림/닫힘; App의 독립 pause 이유 |
+| `App.store.channel` | 현재 배포 채널 (`standalone` / `itch` / `steam`) |
+| `available`, `supports(feature)` | Adapter 초기화 성공 여부 및 개별 기능 지원 여부 |
+| `is_mock()` | 개발용 Mock Adapter 사용 여부 |
+| `user_id()` | 초기화된 Adapter가 반환하는 계정 식별자(미사용 시 `""`) |
+| `unlock_achievement(logical_id)` | 논리 업적 ID 해제 요청 |
+| `submit_score(logical_id, score)` | 논리 리더보드 ID에 정수 점수 등록 요청 |
+| `open_overlay("achievements" / "friends")` | 스토어 오버레이 창 열기 요청 |
+| `request_succeeded`, `request_failed` | 비동기 요청의 최종 완료·실패 시그널 |
+| `overlay_changed(open)` | SDK 오버레이 열림·닫힘 알림(`App`의 `overlay` 일시 정지와 자동 연동) |
 
-동기 반환값 OK는 수락이다. 요청은 유한 대기열에 넣어 한 번에 하나씩 처리하고 timeout과 request_id로 연결한다(대기열 한도 초과 시 `ERR_BUSY`). 중복·늦은 callback은 무시한다. 오버레이 요청 성공이 창 표시 완료나 사용자 행동 완료를 보장하지 않는다. Mock은 실제 overlay 창을 열지 않는다.
+동작 방식:
 
-Debug `mode=mock`에서만 Mock이 성공한다. Release에서는 기본 Adapter가 unavailable을 반환하고 로컬 게임 기능은 계속 동작한다. itch.io/Standalone SDK 연결은 기본 API의 필수 요건이 아니다.
+- 메서드의 동기 반환값 `OK`는 **요청이 대기열에 접수되었다**는 뜻이다. 요청은 유한 대기열(`MAX_QUEUE_SIZE = 32`)에서 순서대로 하나씩 실행되며(초과 시 `ERR_BUSY`), 최종 성공·실패는 시그널로 전달된다.
+- 타임아웃 이후 도착하거나 중복된 콜백은 `request_id` 대조를 통해 무시된다. 오버레이 호출 성공은 요청 전달만 의미할 뿐 실제 창 표시나 플레이어의 행동을 보장하지 않는다(Mock은 실제 창을 띄우지 않음).
+- Mock은 Debug 빌드의 `mode="mock"`에서만 동작하며, Release 빌드에서는 스토어 SDK가 없어도 로컬 게임 플레이에 지장을 주지 않는다.
 
-## 논리 ID
+## 논리 ID 매핑
 
-`config/game.cfg`의 `[store]`에서 게임이 사용하는 ID를 실제 Steamworks ID에 연결한다.
+게임 코드에서는 스토어 종속 문자열 대신 논리 ID를 쓰고, `config/game.cfg`의 `[store]` 섹션에서 실제 Steamworks API 이름에 매핑한다.
 
 ```ini
 [store]
@@ -31,18 +33,17 @@ leaderboard_ids={"BEST_SCORE": "BestScore"}
 timeout_seconds=15.0
 ```
 
-게임 보상·영구 진행은 SaveManager로 관리한다. Mock 업적 또는 SDK callback을 게임 진행의 유일한 근거로 사용하지 않는다. DLC·구매·DRM·멀티플레이·통계 일반화는 이 초기 API에 포함하지 않는다.
+게임 내 보상과 진행 상태는 반드시 `SaveManager`를 기준으로 저장하며, 스토어 업적 콜백에만 의존해 보상을 지급하지 않는다(DLC·결제·DRM·멀티플레이 매치메이킹은 현재 기본 API 범위 밖).
 
-## 실제 Adapter 붙이기
+## 실제 Steam Adapter 연결 절차
 
-1. Godot **4.7.2 Standard**, Windows x86_64, macOS universal, Linux x86_64에 맞는 플러그인과 native SDK 조합을 고른다. GodotSteam 같은 후보의 **정확한 release/tag/commit**, 라이선스, SDK 버전과 platform별 바이너리를 조사한다. 현재 선택·설치한 후보는 없다.
-   2026-11-04 조사 시점의 후보 정보는 [의존성](DEPENDENCIES.md#선택적-도구와-sdk--deferred)에 있다. 설치 직전에 공식 배포처에서 다시 확인한다.
-2. `docs/DEPENDENCIES.md`와 README BOM에 고른 조합의 정확한 버전과 호환성 근거를 기록한다.
-3. `game/platform/steam_adapter.gd`가 `StoreAdapter`를 상속하여 SDK 초기화·capabilities·poll·execute·shutdown을 구현하게 한다. 여러 게임이 공유할 검증된 구현이 된 경우 `services/store/`로 옮길 수 있다.
-4. 이미 있는 `game/game_init.gd`의 hook에 Steam 채널에서만 Adapter를 등록하는 코드를 추가한다(기존 등록 코드와 합친다).
+1. **플러그인·SDK 선정**: Godot **4.7.2 Standard** 및 배포 대상(Windows `x86_64`, macOS `universal`, Linux `x86_64`)을 지원하는 플러그인(예: GodotSteam)의 정확한 릴리스 버전, 라이선스, Steamworks SDK 버전을 확인한다([미포함 도구 및 SDK](DEPENDENCIES.md#미포함-도구-및-sdk-deferred) 참고).
+2. **문서 기록**: `docs/DEPENDENCIES.md`와 `README.md`의 BOM 표에 채택한 버전·출처·라이선스·호환성 검증 결과를 기록한다.
+3. **Adapter 구현**: `StoreAdapter`를 상속한 `game/platform/steam_adapter.gd`를 작성해 `initialize()`, `capabilities()`, `poll()`, `execute()`, `shutdown()`을 구현한다(여러 프로젝트에서 재사용할 검증된 구현이라면 `services/store/`로 승격 가능).
+4. **초기화 훅 등록**: `game/game_init.gd`에서 Steam 채널일 때만 Adapter를 등록한다.
 
 ```gdscript
-## Steam 채널에서만 게임이 검증한 SDK Adapter를 등록한다.
+## Steam 채널에서만 검증된 SDK Adapter를 등록한다.
 extends RefCounted
 
 func before_app_initialize() -> Dictionary:
@@ -55,35 +56,34 @@ func before_app_initialize() -> Dictionary:
 	return {"error": OK}
 ```
 
-5. `config/game.cfg`에서 `[services] mode="native"`를 설정한다(`init_script`는 이미 `game/game_init.gd`로 연결되어 있다). Editor에서 연결을 확인하려면 `[distribution] channel="steam"`을 사용한다. export에서는 preset feature가 우선한다.
-6. `steam_only_filter`에 Steam addon 경로를 지정하고 Standalone/Itch 결과물에 SDK가 들어가지 않는지 확인한다. plugin autoload·GDExtension의 초기화도 채널을 확인하도록 구성한다.
-7. macOS에서 공증을 위해 hardened runtime으로 서명하면 다른 팀 ID로 서명된 Steam 라이브러리 로드가 막힐 수 있다. 라이브러리를 함께 다시 서명하거나 export preset의 library validation 해제 entitlement를 검토하고, 서명한 `.app`으로 Steam 초기화를 확인한다.
-8. 실제 계정과 배포하는 각 OS의 Debug/Release에서 초기화·콜백·오프라인·overlay·종료를 확인한다.
+5. **설정 전환**: `config/game.cfg`에서 `[services] mode="native"`로 바꾼다. 에디터에서 테스트할 때는 `[distribution] channel="steam"`을 지정한다(export 빌드에서는 프리셋의 feature 태그가 우선 적용됨).
+6. **타 채널 분리**: `steam_only_filter`에 Steam 애드온 경로(예: `addons/godotsteam/*`)를 지정해 Standalone·Itch 패키지에 SDK 바이너리가 섞이지 않게 하고, 플러그인 Autoload·GDExtension 초기화도 채널 조건을 타도록 설정한다.
+7. **macOS 서명 확인**: 공증을 위해 Hardened Runtime을 켜면 서명 팀 ID가 다른 Steam 동적 라이브러리 로드가 거부될 수 있다. 동봉 라이브러리 재서명 또는 Library Validation 예외 entitlement를 설정하고 서명된 `.app`으로 초기화를 검증한다.
+8. **실기기 점검**: 테스트 계정으로 각 OS의 Debug·Release 빌드에서 초기화, 비동기 콜백, 오프라인 실행, 오버레이 일시 정지, 정상 종료를 확인한다.
 
-## Adapter 계약
+## Adapter 구현 규약
 
-`initialize()`는 현재 사용할 수 있을 때 true를 반환한다. feature off에서는 호출되지 않는다. `capabilities()`는 실제 지원 상태를 반환한다. `execute(id, operation, payload)`의 `operation`은 `achievement`, `score`, `overlay`이고 payload에는 매핑된 ID·점수·page가 전달된다.
+- `initialize()`는 SDK가 정상 준비되었을 때만 `true`를 반환한다(`store_enabled=false`이면 호출되지 않음).
+- `execute(id, operation, payload)`에는 `"achievement"`, `"score"`, `"overlay"` 작업과 매핑된 페이로드가 전달된다.
+- 동기 SDK 함수가 즉시 성공을 반환했더라도 **비동기 스토어 콜백이 완료되기 전에 `completed`를 먼저 보내지 않는다.** 완료 시 `completed.emit(id, {"error": OK, ...})`, 실패 시 `{"error": ERR_..., "message": ...}`를 내보낸다.
+- 타임아웃 이후 뒤늦게 도착한 OS 콜백을 새 요청 ID에 재사용해서는 안 된다.
+- 업적은 유저 스탯 수신 확인 → 설정 → 서버 저장 완료까지, 리더보드는 보드 핸들 조회 → 점수 업로드 완료까지 연결한다. `poll(delta)`는 일시 정지 중에도 매 프레임 호출된다([Steamworks 초기화 가이드](https://partner.steamgames.com/doc/sdk/api#initialization_and_shutdown)).
+- 로컬 테스트용 `steam_appid.txt`는 `.gitignore`와 export 제외 필터에 이미 등록되어 있으며, 계정 자격 증명이나 토큰은 설정 파일에 저장하지 않는다.
 
-실제 완료 시 `completed.emit(id, {"error": OK, ...})`, 실패 시 `{"error": ERR_..., "message": ...}`를 보낸다. 즉시 SDK 호출이 성공했다고 async 작업을 완료 처리하지 않는다. Service timeout 이후 도착한 OS callback을 새로운 요청 ID로 재사용하지 않는다. SDK가 callback에 ID를 주지 않으면 Adapter가 작업 handle/상태로 연결한다.
+## Steam Cloud 설정
 
-업적은 해당 SDK의 user stats 준비·set·store 완료를, 점수는 leaderboard 조회·업로드 완료와 score 범위를 구현한다. `poll(delta)`는 pause 상태에서도 실행된다. overlay callback은 `overlay_changed`로 전달하고, `shutdown()`에서 사용한 SDK 연결을 정리한다. Steam API 초기화의 App ID·Steam 실행·사용자 라이선스 요건은 [Steamworks 시작 안내](https://partner.steamgames.com/doc/sdk/api#initialization_and_shutdown)를 확인한다.
+기본 세이브는 로컬 JSON 파일이므로, SDK 코드 작성 없이도 Steamworks의 **Steam Auto-Cloud**만으로 세이브 동기화를 구성할 수 있다([Steam Cloud 공식 문서](https://partner.steamgames.com/doc/features/cloud)).
 
-개발용 `steam_appid.txt`는 Git과 export에서 제외된다. 실제 Steam 설치본의 App ID/launch 정책은 Steamworks와 검증한 plugin 문서에 맞춘다. 로그인 정보나 Steam token을 런타임 설정에 저장하지 않는다.
+예를 들어 `app/data_directory="MyStudio/MyGame"`으로 설정했을 때 OS별 실제 세이브 경로는 다음과 같다([Godot 데이터 경로 문서](https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html)):
 
-## Steam Cloud
-
-현재 저장은 로컬 JSON이며 Cloud API는 구현하지 않았다. Steam Auto-Cloud를 선택하면 SDK 없이도 지정한 저장 파일의 동기화를 구성할 수 있다. 게임별 Steamworks quota, root와 OS override를 직접 설정하고 검증한다. [Steam Cloud 문서](https://partner.steamgames.com/doc/features/cloud)
-
-예를 들어 `app/data_directory="MyStudio/MyGame"`이면 저장 파일 위치는 다음과 같다(템플릿 기본값은 `godot-pc-template`):
-
-| OS | 실제 저장 파일 경로 |
+| OS | 세이브 파일 위치 |
 | --- | --- |
 | Windows | `%APPDATA%/MyStudio/MyGame/saves/slot_1.json` |
 | macOS | `~/Library/Application Support/MyStudio/MyGame/saves/slot_1.json` |
 | Linux / Steam Deck | `~/.local/share/MyStudio/MyGame/saves/slot_1.json` |
 
-이는 Godot의 custom user directory 설정에 따른다. `data_directory`가 달라지면 경로도 달라진다. [Godot 사용자 저장 경로](https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html)
+Auto-Cloud 구성 요령:
 
-Auto-Cloud에서는 Windows의 AppData Roaming root에 `MyStudio/MyGame/saves`와 `*.json`을 연결하고, macOS는 같은 logical root의 override를 `MacAppSupport`에, Linux는 `LinuxXdgDataHome`에 연결한다. cross-platform 저장은 OS별 독립 root만 추가하면 자동 공유되지 않으므로 **하나의 root와 OS override**를 구성한다. 최종 설정은 실제 출력 경로와 Steamworks UI에서 확인한다. [Root Overrides](https://partner.steamgames.com/doc/features/cloud#root_overrides)
-
-`settings.cfg`, `input.cfg`, `.tmp`는 Cloud 대상에서 제외하여 해상도·장치 설정을 PC마다 유지한다. 기본 저장은 Steam 계정별로 분리되지 않는다. 여러 계정이 같은 OS 사용자로 실행한다면 Steam user ID별 profile과 Cloud path를 게임에서 정의해야 한다. 충돌 선택, 오프라인 변경, Windows↔macOS 전환, 기존 schema migration을 검증한 뒤 Cloud 지원을 게시한다.
+- Windows용 기본 Root를 `AppDataRoaming` 하위 `MyStudio/MyGame/saves`(패턴 `*.json`)로 잡고, **같은 Root에 대한 OS Override**로 macOS는 `MacAppSupport`, Linux는 `LinuxXdgDataHome`을 연결해야 OS 간 세이브가 공유된다(OS마다 별도 Root를 따로 만들면 크로스 플랫폼 동기화가 되지 않음, [Root Overrides 문서](https://partner.steamgames.com/doc/features/cloud#root_overrides) 참고).
+- 기기마다 달라야 하는 환경·입력 설정(`settings.cfg`, `input.cfg`)과 임시 파일(`*.tmp`)은 동기화 대상에서 제외한다.
+- 한 PC의 같은 OS 계정을 여러 Steam 계정이 함께 쓰는 환경까지 지원하려면 `App.store.user_id()`를 활용해 계정별 하위 폴더와 Cloud 경로를 분리해야 한다. 공개 전 충돌 처리, 오프라인 플레이 후 재접속, OS 간 이동, 구버전 세이브 마이그레이션을 모두 검증한다.
