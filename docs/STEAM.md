@@ -64,8 +64,8 @@ Steam 유저 스탯은 SDK 1.61부터 자동 동기화되므로 `requestCurrentS
 macOS 터미널에서 프로젝트 폴더를 기준으로 실행한다.
 
 1. **플러그인 설치**: `tools/install_godotsteam.sh`를 실행한다. 잠금 파일의 SHA-256과 일치하는 파일만 `addons/godotsteam/`에 설치한다.
-   - `tools/godotsteam.lock`의 `sha256`이 비어 있으면 설치를 거부한다. 신뢰할 수 있는 Mac에서 한 번 `tools/install_godotsteam.sh --pin`을 실행해 받은 파일의 해시를 기록하고, 바뀐 `tools/godotsteam.lock`을 커밋한다.
-   - 다른 버전으로 바꿀 때는 `version`·`url`을 함께 고치고 `sha256`을 비운 뒤 다시 `--pin`한다. 지우려면 `--remove`를 쓴다.
+   - 4.24의 해시는 이미 기록되어 있어 바로 설치된다. 받은 파일의 해시가 다르면 파일을 지우고 설치를 멈춘다.
+   - 다른 버전으로 바꿀 때는 `version`·`url`을 함께 고치고 `sha256`을 비운 뒤, 신뢰할 수 있는 Mac에서 `tools/install_godotsteam.sh --pin`으로 새 해시를 기록하고 바뀐 `tools/godotsteam.lock`을 커밋한다. `sha256`이 비어 있는 동안에는 일반 설치를 거부한다. 지우려면 `--remove`를 쓴다.
 2. **리소스 임포트**: `godot --headless --path . --editor --import --quit`를 한 번 실행해 GDExtension을 등록한다.
 3. **설정 변경**: `config/game.cfg`에서 다음 값을 바꾼다.
    - `[features] store_enabled=true`, `[services] mode="native"`
