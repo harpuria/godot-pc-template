@@ -1,4 +1,4 @@
-## 공통 관리자가 장면 이동 뒤에도 유지되는 것을 보여 주는 데모 장면이다.
+## 공통 관리자가 장면 이동 뒤에도 유지되는 것을 보여 주는 예제 장면이다.
 extends Control
 
 func _ready() -> void:
@@ -11,6 +11,6 @@ func _ready() -> void:
 	panel.add_child(label)
 	var back := Button.new()
 	back.text = "Back to demo"
-	back.pressed.connect(func(): SceneManager.change_scene("res://scenes/main.tscn"))
+	back.pressed.connect(func(): SceneManager.change_scene("res://examples/demo/demo.tscn"))
 	panel.add_child(back)
 	back.grab_focus()

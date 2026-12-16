@@ -15,8 +15,7 @@ project.godot
        │    ├─ channel + feature + mode → StoreService / Adapter 선택
        │    └─ SaveManager.load_slot()
        └─ SceneManager.change_scene(app/main_scene)
-            ├─ 기본 scenes/main.tscn → scenes/demo.gd (데모)
-            └─ 게임 game/main.tscn → game/main.gd (PauseMenu + 종료 확인)
+            └─ 기본 game/main.tscn → game/main.gd (PauseMenu + 종료 확인)
 ```
 
 `App.store`는 `StoreService`, `App.dialogs`는 `QuitDialogs`의 앱 수명 인스턴스다. 다른 공통 관리자는 Autoload를 직접 사용한다. SDK 없이 standalone과 itch.io 빌드가 실행되고, release Mock은 금지된다. `core/` 클래스는 Autoload가 아니다.
@@ -42,11 +41,11 @@ project.godot
 | export preset·서명·패키징·업로드 | `docs/DISTRIBUTION.md`, `export_presets.cfg`, `docs/distribution/` |
 | 에디터 MCP 연결·교체 | [README의 연결 절차](../README.md#ai-클라이언트-연결-및-교체), `.codex/config.toml`, `.mcp.json`, `project.godot`의 `editor_plugins/enabled` |
 | 회귀 검사·CI | `tools/validate.sh`, `.github/workflows/validate.yml`, `tests/` |
-| 동작 예제 / 공통 회귀 | `scenes/demo.gd`, `game/main.gd`, `tests/integration.gd` |
+| 동작 예제 / 공통 회귀 | `examples/demo/demo.gd`(에디터에서 장면만 실행), `game/main.gd`, `tests/integration.gd`(`tests/fixtures/` 장면과 코드로 만든 음원 사용) |
 | 설정된 첫 장면 진입 | `tests/bootstrap_smoke.gd`가 프로젝트 기본 진입점에서 App 초기화와 실제 전환된 장면을 확인 |
 | 초기화 실패 차단·첫 장면 오류 표시 | `tests/bootstrap_failure.tscn`, `tests/fixtures/*init*` |
 
-`scenes/`와 `assets/demo/`는 공통 기능 예제다. `tests/`가 사용하므로 유지한다. `game/`의 골격은 파생 게임이 소유하며 템플릿 업데이트로 덮어쓰지 않는다. pause 메뉴 전환 검사는 `tests/fixtures/pause_menu.tscn`에서 실행하므로 게임의 첫 장면은 이동하거나 교체할 수 있다. 게임 배포에서 데모를 제외하는 방법은 배포 문서에 있다. `docs/template/`는 템플릿 자체의 기록이며 게임 설계·검증 문서를 쓰는 위치가 아니다.
+`examples/`는 공통 기능 예제다. 게임과 `tests/`가 쓰지 않으므로 지워도 되고, `exclude_demo=true` 기본값으로 export에서 빠진다. `game/`의 골격은 파생 게임이 소유하며 템플릿 업데이트로 덮어쓰지 않는다. pause 메뉴 전환 검사는 `tests/fixtures/pause_menu.tscn`에서 실행하므로 게임의 첫 장면은 이동하거나 교체할 수 있다. `docs/template/`는 템플릿 자체의 기록이며 게임 설계·검증 문서를 쓰는 위치가 아니다.
 
 ## 설정 전파
 

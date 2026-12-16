@@ -1,5 +1,19 @@
 # Changelog
 
+## 미출시 — Godot AI 갱신·예제 분리·작업 기준 (2026-12-16)
+
+- 에디터 MCP(`Godot AI`): **4.4.2 → 4.6.2**로 올렸다(서명 manifest와 345개 파일 해시 확인). 4.5.0에서 고쳐진, 4.4.2 이하 서버가 대기 프로세스를 확인하기 전에 HTTP 접근 토큰을 보내던 보안 문제를 반영한다. `.mcp.json`·`.codex/config.toml`의 `--from`, `--exclude-newer`를 새 `plugin.cfg`에 맞추고, 서버 익명 telemetry를 `--disable-telemetry`와 `GODOT_AI_DISABLE_TELEMETRY=1`로 끈다.
+- 예제 분리: 공통 기능 예제를 `scenes/main.tscn`·`scenes/demo.gd`·`scenes/transition_demo.*`·`assets/demo/`에서 `examples/demo/`로 옮겼다. 기본 `main_scene`은 `res://game/main.tscn`이고 `exclude_demo` 기본값은 `true`(`examples/*` 제외)다. 예제는 에디터에서 장면만 실행해도 초기화 훅과 `App.initialize()`를 거친다.
+- 공통 회귀 검사: `tests/integration.gd`가 예제 대신 `tests/fixtures/scene_a.tscn`·`scene_b.tscn`과 코드로 만든 무음 PCM 스트림을 쓴다. 예제 스크롤 컨테이너 `follow_focus` 검사는 빠졌고(PauseMenu 검사는 유지), `--capture` 이미지 이름은 `scene.png`다.
+- AI 작업 기준: `AGENTS.md`에 게임 작업 순서, 완료 기준, Project information 절을 추가했다.
+
+기존 게임 적용:
+
+- `config/game.cfg`에 `main_scene`을 직접 지정한 게임은 그대로 동작한다. `exclude_demo=false`로 두고 예제를 쓰던 게임은 경로를 `res://examples/demo/`로 바꾸거나 예제를 지운다. `exclude_demo=true`인 상태에서 `main_scene`이 `res://examples/`를 가리키면 configure가 실패한다.
+- `configure.gd` 실행 뒤 `export_presets.cfg`의 `exclude_filter` 끝에 `examples/*`가 붙는다.
+- Godot AI는 폴더를 덮어쓰지 말고 에디터 **Godot AI** 독의 **Update**로 올린 뒤 두 MCP 설정 파일을 맞춘다. 독에서 서버를 직접 시작하는 경우 독 설정에서 telemetry를 끈다.
+- 파생 게임은 `AGENTS.md`의 Project information 절에 게임 정보와 템플릿 출처를 기록한다.
+
 ## 미출시 — 런타임·설정·회귀 검사 보완 (2026-11-27)
 
 - 오디오: `menu`·`quit_dialog`·`overlay` 등 focus 외 pause 중에는 `BGM`·`SFX`만 정지하고 메뉴 조작을 위한 `UI` 효과음(`AudioManager.play_ui()`)은 바로 재생한다. 이전에는 메뉴가 열려 있는 동안 `UI` 효과음도 일시 정지되어 메뉴를 닫을 때 밀린 소리가 한꺼번에 재생되었다. `SFX`와 `UI`의 동시 재생 한도(`MAX_EFFECTS`)도 버스별로 분리했다. `AudioManager.play_bgm(stream, restart = false)`은 같은 스트림이 이미 재생 중이거나 일시 정지(`stream_paused`) 중이면 위치를 유지하고 `restart = true`일 때만 처음부터 다시 재생한다.

@@ -138,21 +138,19 @@ func _scene_checks(args: PackedStringArray, store_instance: StoreService) -> voi
 	reparent(App)
 	get_tree().current_scene = null
 	InputManager.start_capture(&"primary_action")
-	_check(SceneManager.change_scene("res://scenes/main.tscn") == OK and InputManager.capturing.is_empty(), "Scene transition cancels pending input capture")
-	_check(SceneManager.change_scene("res://scenes/transition_demo.tscn") == ERR_BUSY, "Duplicate transition rejected")
-	if not await _entered_scene("res://scenes/main.tscn"):
+	_check(SceneManager.change_scene("res://tests/fixtures/scene_a.tscn") == OK and InputManager.capturing.is_empty(), "Scene transition cancels pending input capture")
+	_check(SceneManager.change_scene("res://tests/fixtures/scene_b.tscn") == ERR_BUSY, "Duplicate transition rejected")
+	if not await _entered_scene("res://tests/fixtures/scene_a.tscn"):
 		return
-	var demo_scrolls := get_tree().current_scene.find_children("*", "ScrollContainer", true, false)
-	_check(not demo_scrolls.is_empty() and (demo_scrolls[0] as ScrollContainer).follow_focus, "Demo scroll container follows keyboard/gamepad focus")
 	_check(not SceneManager.transitioning, "Transition completed state")
 	if "--capture" in args and DesktopPlatform.has_window():
 		await RenderingServer.frame_post_draw
 		var image := get_viewport().get_texture().get_image()
-		_check(image.save_png(_directory + "/demo.png") == OK, "Rendered demo captured")
-		print("CAPTURE: " + _directory + "/demo.png")
+		_check(image.save_png(_directory + "/scene.png") == OK, "Rendered scene captured")
+		print("CAPTURE: " + _directory + "/scene.png")
 	_check(SceneManager.change_scene("res://scenes/missing.tscn") == ERR_FILE_NOT_FOUND, "Missing scene fails safely")
-	_check(SceneManager.change_scene("res://scenes/transition_demo.tscn") == OK, "Second scene accepted")
-	if not await _entered_scene("res://scenes/transition_demo.tscn"):
+	_check(SceneManager.change_scene("res://tests/fixtures/scene_b.tscn") == OK, "Second scene accepted")
+	if not await _entered_scene("res://tests/fixtures/scene_b.tscn"):
 		return
 	_check(App.store == store_instance and SaveManager.data.get("recovered") == true, "Managers persist across scenes")
 	var fixture := "res://tests/fixtures/pause_menu.tscn"
@@ -164,13 +162,13 @@ func _scene_checks(args: PackedStringArray, store_instance: StoreService) -> voi
 	if game_menu != null:
 		game_menu.open()
 		_check(get_tree().paused and App.has_pause_reason("menu"), "Scene pause menu pauses before transition")
-		_check(SceneManager.change_scene("res://scenes/transition_demo.tscn") == OK, "Transition while pause menu is open accepted")
+		_check(SceneManager.change_scene("res://tests/fixtures/scene_b.tscn") == OK, "Transition while pause menu is open accepted")
 		var pause_action := InputEventAction.new()
 		pause_action.action = &"pause"
 		pause_action.pressed = true
 		game_menu._unhandled_input(pause_action)
 		_check(game_menu.is_open(), "Pause shortcut ignored while scene transition is in progress")
-		if not await _entered_scene("res://scenes/transition_demo.tscn"):
+		if not await _entered_scene("res://tests/fixtures/scene_b.tscn"):
 			return
 		_check(not get_tree().paused and not App.has_pause_reason("menu") and not AudioManager._suspended, "Leaving scene with open pause menu releases menu pause and audio")
 
@@ -607,7 +605,7 @@ func _pause_checks() -> void:
 	get_tree().paused = false
 	var pause_on_focus: bool = GameConfig.value("lifecycle", "pause_on_focus_loss", true)
 	var mute_on_focus: bool = GameConfig.value("lifecycle", "mute_on_focus_loss", true)
-	AudioManager.play_bgm(preload("res://assets/demo/bgm.wav"))
+	AudioManager.play_bgm(_test_stream())
 	for pause_focus in [false, true]:
 		for mute_focus in [false, true]:
 			GameConfig.config.set_value("lifecycle", "pause_on_focus_loss", pause_focus)
@@ -799,25 +797,25 @@ func _display_checks() -> void:
 	panel.queue_free()
 
 func _audio_checks() -> void:
-	var demo_bgm := preload("res://assets/demo/bgm.wav")
+	var test_bgm := _test_stream()
 	Settings.set_setting("master_volume", 0.0)
 	_check(AudioServer.is_bus_mute(AudioServer.get_bus_index("Master")), "Master volume zero mutes output")
 	Settings.set_setting("master_volume", 0.8)
 	_check(not AudioServer.is_bus_mute(0) and absf(db_to_linear(AudioServer.get_bus_volume_db(0)) - 0.8) < 0.001, "Master volume restored")
-	AudioManager.play_bgm(demo_bgm)
+	AudioManager.play_bgm(test_bgm)
 	_check(AudioManager.bgm.playing, "BGM started")
 	AudioManager.bgm.seek(0.2)
-	AudioManager.play_bgm(demo_bgm)
+	AudioManager.play_bgm(test_bgm)
 	_check(AudioManager.bgm.get_playback_position() >= 0.15, "Re-requesting active BGM keeps playback position")
-	AudioManager.play_bgm(demo_bgm, true)
+	AudioManager.play_bgm(test_bgm, true)
 	_check(AudioManager.bgm.get_playback_position() < 0.1, "play_bgm restart=true restarts stream from the beginning")
 	AudioManager.bgm.seek(0.25)
 	AudioManager.set_suspended(true)
 	_check(AudioManager.bgm.stream_paused, "Audio suspended")
-	AudioManager.play_bgm(demo_bgm)
+	AudioManager.play_bgm(test_bgm)
 	_check(AudioManager.bgm.stream_paused and AudioManager.bgm.get_playback_position() >= 0.2, "Re-requesting BGM while suspended preserves pause and playback position")
-	AudioManager.play_sfx(demo_bgm)
-	AudioManager.play_ui(demo_bgm)
+	AudioManager.play_sfx(test_bgm)
+	AudioManager.play_ui(test_bgm)
 	_check(AudioManager.effect_players.size() == 2, "Suspended SFX and UI players created")
 	for player in AudioManager.effect_players:
 		_check(player.stream_paused, "New effect respects existing suspension")
@@ -832,8 +830,8 @@ func _audio_checks() -> void:
 	var mute_on_focus: bool = GameConfig.value("lifecycle", "mute_on_focus_loss", true)
 	GameConfig.config.set_value("lifecycle", "mute_on_focus_loss", true)
 	App.set_paused("menu", true)
-	AudioManager.play_sfx(demo_bgm)
-	AudioManager.play_ui(demo_bgm)
+	AudioManager.play_sfx(test_bgm)
+	AudioManager.play_ui(test_bgm)
 	var menu_sfx := AudioManager.effect_players[0]
 	var menu_ui := AudioManager.effect_players[1]
 	_check(AudioManager.bgm.stream_paused and menu_sfx.stream_paused and menu_ui.playing and not menu_ui.stream_paused, "Menu pause suspends BGM/SFX while keeping UI sound active")
@@ -848,8 +846,8 @@ func _audio_checks() -> void:
 		player.queue_free()
 	AudioManager.effect_players.clear()
 	for i in AudioManager.MAX_EFFECTS:
-		AudioManager.play_sfx(demo_bgm)
-	AudioManager.play_ui(demo_bgm)
+		AudioManager.play_sfx(test_bgm)
+	AudioManager.play_ui(test_bgm)
 	_check(AudioManager.effect_players.size() == AudioManager.MAX_EFFECTS + 1 \
 		and AudioManager.effect_players[-1].bus == &"UI", "Full SFX pool does not drop UI sound")
 	for player in AudioManager.effect_players:
@@ -886,3 +884,14 @@ func _cleanup(directory: String) -> void:
 	for name in access.get_directories():
 		_cleanup(directory.path_join(name))
 	DirAccess.remove_absolute(directory)
+
+## 예제 음원 없이 오디오 계약을 검사하도록 1초 무음 16비트 PCM 스트림을 만든다.
+static func _test_stream() -> AudioStreamWAV:
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = 22050
+	stream.stereo = false
+	var data := PackedByteArray()
+	data.resize(22050 * 2)
+	stream.data = data
+	return stream

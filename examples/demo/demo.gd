@@ -1,4 +1,4 @@
-## 저장·설정·소리·입력·ESD 공통 API를 직접 조작하는 PC 템플릿 시작 화면이다.
+## 저장·설정·소리·입력·ESD 공통 API를 직접 조작하는 예제 화면이다. 게임과 공통 테스트는 이 폴더를 쓰지 않으므로 폴더째 지워도 된다.
 extends Control
 
 var _status := Label.new()
@@ -8,6 +8,14 @@ var _save_count := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# 에디터에서 이 장면만 실행하면 bootstrap을 거치지 않으므로 초기화 훅과 App을 여기서 준비한다.
+	if not App.ready_for_game:
+		var init_path := str(GameConfig.value("app", "init_script", ""))
+		var init_error: Error = preload("res://scenes/bootstrap.gd").run_init_script(init_path)
+		if init_error != OK:
+			push_error("Game init script failed (%s): %s" % [error_string(init_error), init_path])
+			return
+		App.initialize()
 	var background := ColorRect.new()
 	background.color = Color("141d2b")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -59,14 +67,14 @@ func _ready() -> void:
 	_button(actions, "Open save folder", func():
 		if DesktopPlatform.has_window():
 			OS.shell_open(OS.get_user_data_dir()))
-	_button(actions, "Play BGM", func(): AudioManager.play_bgm(preload("res://assets/demo/bgm.wav")))
+	_button(actions, "Play BGM", func(): AudioManager.play_bgm(preload("res://examples/demo/audio/bgm.wav")))
 	_button(actions, "Stop BGM", AudioManager.stop_bgm)
-	_button(actions, "Play SFX", func(): AudioManager.play_sfx(preload("res://assets/demo/tone.wav")))
-	_button(actions, "Play UI sound", func(): AudioManager.play_ui(preload("res://assets/demo/tone.wav")))
+	_button(actions, "Play SFX", func(): AudioManager.play_sfx(preload("res://examples/demo/audio/tone.wav")))
+	_button(actions, "Play UI sound", func(): AudioManager.play_ui(preload("res://examples/demo/audio/tone.wav")))
 	_button(actions, "Open pause menu", _pause_menu.open)
 	_button(actions, "Scene transition", func():
 		App.set_paused("menu", false)
-		SceneManager.change_scene("res://scenes/transition_demo.tscn"))
+		SceneManager.change_scene("res://examples/demo/transition_demo.tscn"))
 	_label(actions, "OPTIONAL STORE FEATURES", 18)
 	_button(actions, "Unlock demo achievement", func(): App.store.unlock_achievement("DEMO_FIRST_WIN"))
 	_button(actions, "Submit demo score", func(): App.store.submit_score("DEMO_SCORE", 100))
