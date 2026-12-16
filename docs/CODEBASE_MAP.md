@@ -41,6 +41,7 @@ project.godot
 | export preset·서명·패키징·업로드 | `docs/DISTRIBUTION.md`, `export_presets.cfg`, `docs/distribution/` |
 | 에디터 MCP 연결·교체 | [README의 연결 절차](../README.md#ai-클라이언트-연결-및-교체), `.codex/config.toml`, `.mcp.json`, `project.godot`의 `editor_plugins/enabled` |
 | 회귀 검사·CI | `tools/validate.sh`, `.github/workflows/validate.yml`, `tests/` |
+| 게임 규칙 테스트 | `tests/game/*.gd`(`GameTest` 상속), 실행기 `tests/game_tests.gd` |
 | 동작 예제 / 공통 회귀 | `examples/demo/demo.gd`(에디터에서 장면만 실행), `game/main.gd`, `tests/integration.gd`(`tests/fixtures/` 장면과 코드로 만든 음원 사용) |
 | 설정된 첫 장면 진입 | `tests/bootstrap_smoke.gd`가 프로젝트 기본 진입점에서 App 초기화와 실제 전환된 장면을 확인 |
 | 초기화 실패 차단·첫 장면 오류 표시 | `tests/bootstrap_failure.tscn`, `tests/fixtures/*init*` |
@@ -50,7 +51,7 @@ project.godot
 ## 설정 전파
 
 - 런타임: `config/game.cfg` → GameConfig → App/관리자. 변경 후 재실행한다.
-- 프로젝트·export: `config/game.cfg` → `tools/configure.gd` → `project.godot`, 아홉 preset(0~8번; Windows·macOS·Linux × 세 채널). 공통 UI 번역(`ui/i18n/ui.*.translation`)이 빠져 있으면 등록하고, 기본 활성화된 에디터 MCP 플러그인 `addons/godot_ai`의 `_mcp_game_helper` Autoload를 유지한다. Godot AI를 끄면 configure가 해당 helper 등록을 정리한다. configure는 모든 export preset에서 `addons/godot_ai/*`를 제외한다(`GodotAIStripAutoload`가 배포 팩의 `_mcp_game_helper` 항목도 제거). 게임이 이미 정의한 InputMap 바인딩과 기존 SDK·서명 옵션은 보존한다.
+- 프로젝트·export: `config/game.cfg` → `tools/configure.gd` → `project.godot`, 여섯 preset(0~5번; Windows·macOS × 세 채널, 6번 이후에 직접 추가한 preset은 건드리지 않음). 공통 UI 번역(`ui/i18n/ui.*.translation`)이 빠져 있으면 등록하고, 기본 활성화된 에디터 MCP 플러그인 `addons/godot_ai`의 `_mcp_game_helper` Autoload를 유지한다. Godot AI를 끄면 configure가 해당 helper 등록을 정리한다. configure는 모든 export preset에서 `addons/godot_ai/*`를 제외한다(`GodotAIStripAutoload`가 배포 팩의 `_mcp_game_helper` 항목도 제거). 게임이 이미 정의한 InputMap 바인딩과 기존 SDK·서명 옵션은 보존한다.
 - 배포 채널: preset의 `standalone` / `itch` / `steam` feature가 config보다 우선한다. Editor의 `auto`는 standalone이다.
 - 사용자 설정: 전체 파일 검증 / 디스크 저장 성공 → `Settings.changed` → 오디오 버스. 화면 후보는 WindowManager가 즉시 적용하고 확인 후 Settings에 저장한다. 확인 실패는 `preview_failed` → SettingsPanel의 `operation_failed`로 전달한다.
 - 바인딩: InputManager가 등록된 action의 허용된 입력 필드만 ConfigFile에 기록한다. 아직 등록되지 않은 action의 저장값은 보존한다. `ui_*` action은 재설정 대상에서 제외한다.
@@ -58,7 +59,7 @@ project.godot
 
 ## 변경 후 검증
 
-저장소 루트에서 Godot **4.7.2**로 공통 회귀 검사를 실행한다. CI(`.github/workflows/validate.yml`)는 공식 아카이브 체크섬을 확인한 뒤 `xvfb-run`으로 `--gui` 모드까지 실행한다.
+저장소 루트에서 Godot **4.7.2**로 공통 회귀 검사를 실행한다. CI(`.github/workflows/validate.yml`)는 공식 아카이브 체크섬을 확인한 뒤 Linux에서 `xvfb-run`으로 `--gui` 모드까지, macOS에서 headless 검사를 실행한다.
 
 ```bash
 tools/validate.sh                         # PATH의 godot으로 headless 검사 실행
@@ -76,6 +77,7 @@ GODOT=/path/to/Godot tools/validate.sh    # 예: macOS /Applications/Godot.app/C
 | integration (기본 / `--disabled` / `--native`) | `--scene res://tests/integration.tscn [-- 옵션]` | `INTEGRATION: N checks, 0 failures` |
 | bootstrap-failure (기본 / `--runtime-error`) | `--scene res://tests/bootstrap_failure.tscn [-- --runtime-error]` | `entry_blocked=true message_shown=true` 후 창 닫기 요청으로 종료 |
 | bootstrap-scene-error | `--scene res://tests/bootstrap_failure.tscn -- --main-scene-error` | 지연 로드 실패 후 `deferred=true message_shown=true` |
+| game-tests | `--scene res://tests/game_tests.tscn` | `tests/game/`의 모든 테스트를 실행해 `GAME_TESTS: N files, M checks, 0 failures` |
 | gui-integration (`--gui` 선택 시) | `--audio-driver Dummy --scene res://tests/integration.tscn` (headless 제외) | 창·화면 rollback 검사를 포함한 `INTEGRATION: N checks, 0 failures` |
 
 모든 검사는 exit 0이어야 하고 로그에 `SCRIPT ERROR`·`Parse Error`·`ERROR:`·객체 누수가 없어야 한다(Godot은 스크립트 오류 뒤에도 exit 0일 수 있다). 예외는 실패 주입 검사의 `Game init script failed`와 `deliberate_init_failure`, 저장 변환의 `deliberate_migration_failure`, 장면으로 지정한 Theme의 `Cannot open main scene` 오류뿐이다. 로그는 `build/validation_logs/`에 남는다.
@@ -84,4 +86,4 @@ GODOT=/path/to/Godot tools/validate.sh    # 예: macOS /Applications/Godot.app/C
 
 GUI 스크린샷까지 남기려면 `godot --path . --scene res://tests/integration.tscn -- --capture`로 실행한다. 캡처 경로는 로그에 출력된다. 검사는 고유 `/tmp` 저장 경로를 쓰고 캡처 모드가 아니면 정리한다.
 
-공통 회귀 검증은 Windows/macOS/Linux 실행 파일, 서명, 스토어 서버 검증을 대신하지 않는다. 실제 결과와 남은 범위는 [template/VALIDATION.md](template/VALIDATION.md)에 기록한다.
+공통 회귀 검증은 Windows/macOS 실행 파일, 서명, 스토어 서버 검증을 대신하지 않는다. 실제 결과와 남은 범위는 [template/VALIDATION.md](template/VALIDATION.md)에 기록한다.

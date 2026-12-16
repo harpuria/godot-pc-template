@@ -1,4 +1,4 @@
-## 공개 설정을 프로젝트와 아홉 PC export preset(Windows·macOS·Linux × 세 채널)에 반영하고 수동 SDK·서명 옵션을 보존한다.
+## 공개 설정을 프로젝트와 여섯 PC export preset(Windows·macOS × 세 채널)에 반영하고 수동 SDK·서명 옵션을 보존한다.
 extends SceneTree
 
 const DEFAULT_INPUT := preload("res://core/input/default_input.gd")
@@ -7,7 +7,6 @@ const GAME_CONFIG := preload("res://autoload/game_config.gd")
 const PLATFORMS := [
 	["Windows", "Windows Desktop", "windows", "exe"],
 	["macOS", "macOS", "macos", "zip"],
-	["Linux", "Linux", "linux", "x86_64"],
 ]
 const CHANNELS := ["standalone", "itch", "steam"]
 # 공통 UI(pause 메뉴·설정 패널·대화상자) 번역. 게임이 추가한 번역은 유지하고 빠진 항목만 추가한다.
@@ -156,8 +155,6 @@ func _initialize() -> void:
 				presets.set_value(options, "application/version", version)
 				_set_default(presets, options, "codesign/codesign", 1)
 				_set_default(presets, options, "notarization/notarization", 0)
-			else:
-				_set_default(presets, options, "binary_format/embed_pck", false)
 			var output_dir := "res://" + path.get_base_dir()
 			var directory_error := DirAccess.make_dir_recursive_absolute(output_dir)
 			if directory_error != OK:

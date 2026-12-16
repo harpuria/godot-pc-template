@@ -52,7 +52,7 @@ rsync -a --ignore-existing --exclude .git --exclude .godot --exclude build --exc
 
 1. `config/game.cfg`의 `[app]` 섹션에서 게임 이름, 숫자 버전, 고정 세이브 경로(`data_directory`), 실행 파일명(`executable_name`), 고유 `macos_bundle`을 입력하고 `main_scene="res://game/main.tscn"`으로 지정한다.
 2. 세이브 스키마·마이그레이션과 게임 전용 입력 액션은 `game/game_init.gd`에 등록한다([자주 하는 작업](../HOWTO.md) 참고).
-3. 스토어 연동이 필요 없으면 `store_enabled=false`로 두고, 실제 Steam 연동 시에는 검증된 Adapter와 `mode="native"`를 설정한다([Steam 연결 안내](../STEAM.md) 참고).
+3. 스토어 연동은 기본으로 꺼져 있다(`store_enabled=false`, `mode="disabled"`). 업적·리더보드를 쓰면 `store_enabled=true`와 `[store]` ID 매핑을 채우고, 개발 중에는 `mode="mock"`(Debug 전용), 실제 Steam 연동 시에는 검증된 Adapter와 `mode="native"`를 설정한다([Steam 연결 안내](../STEAM.md) 참고).
 4. `[export] exclude_demo=true`(기본값)를 유지하고, 런타임에 읽는 외부 JSON·CSV 파일은 `extra_include_filter`에 추가한다.
 5. 리소스 임포트 후 `configure.gd`를 실행하고, `git diff`로 게임의 커스텀 Input Map 및 서명·SDK 프리셋 옵션이 보존되었는지 확인한다.
 
@@ -66,7 +66,7 @@ godot --headless --path . --script res://tools/configure.gd
 파생 게임의 `AGENTS.md` **Project information** 절에 적용한 템플릿 출처를 기록한다(제외하거나 수정한 프레임워크 파일이 있다면 함께 명시).
 
 ```text
-Template: godot-pc-template 0.1.0, source https://github.com/harpuria/godot-pc-template,
+Template: godot-pc-template 0.2.0, source https://github.com/harpuria/godot-pc-template,
 tag <tag or none>, commit <git rev-parse HEAD 결과>, applied <YYYY-MM-DD>.
 ```
 

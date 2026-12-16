@@ -1,6 +1,23 @@
 # Changelog
 
-## 미출시 — Godot AI 갱신·예제 분리·작업 기준 (2026-12-16)
+## 0.2.0 — 2026-12-16 (태그 전)
+
+아래 두 묶음이 0.2.0이다. 기본 첫 장면과 export 대상, 스토어 기본값이 바뀌어 버전을 올렸다. Git 태그 `v0.2.0`은 아직 만들지 않았다.
+
+### PC 대상·스토어 기본값·게임 테스트·CI
+
+- 대상 플랫폼: 기본 export preset을 Windows·macOS × Standalone·Itch·Steam의 **6개(0~5번)**로 줄였다. Linux·Steam Deck은 [배포 안내](../DISTRIBUTION.md#linux--steam-deck-선택)에 따라 6번 이후에 직접 추가하며, configure는 그 preset을 건드리지 않는다.
+- 스토어 기본값: `config/game.cfg`가 `store_enabled=false`, `mode="disabled"`, 빈 업적·리더보드 ID로 시작한다. 예제(`examples/demo`)는 단독 실행할 때만 Mock과 예제 ID를 스스로 켠다.
+- 게임 규칙 테스트: `tests/game/*.gd`(`GameTest` 상속)를 `tests/game_tests.tscn`이 모아 실행하고, `tools/validate.sh`에 `game-tests` 검사를 추가했다. 첫 장면을 불러올 수 있는지 보는 예시 테스트가 들어 있다. `game/README.md`에 폴더 구성과 테스트 작성법을 적었다.
+- CI: `actions/checkout@v7`, `actions/cache@v6`, `actions/upload-artifact@v7`로 올리고, macOS(`macos-latest`)에서 Godot macOS universal 아카이브의 SHA-512를 확인한 뒤 headless 검사를 돌리는 작업을 추가했다.
+
+기존 게임 적용:
+
+- `export_presets.cfg`에 Linux preset(6~8번)이 있으면 configure가 더는 갱신하지 않는다. 계속 쓰려면 필터·출력 경로를 직접 관리하고, 쓰지 않으면 지운다.
+- 업적·리더보드를 쓰는 게임은 템플릿 업데이트 뒤에도 자기 `config/game.cfg`의 `store_enabled`, `[services] mode`, `[store]` ID 매핑을 유지한다. 템플릿 기본값으로 덮어쓰면 스토어 호출이 `available = false`가 된다.
+- `tests/game_test.gd`, `tests/game_tests.gd`, `tests/game_tests.tscn`과 `tools/validate.sh`를 가져오면 `tests/game/`의 테스트가 자동 실행된다. 게임 쪽 테스트가 없어도 실패하지 않는다.
+
+### Godot AI 갱신·예제 분리·작업 기준
 
 - 에디터 MCP(`Godot AI`): **4.4.2 → 4.6.2**로 올렸다(서명 manifest와 345개 파일 해시 확인). 4.5.0에서 고쳐진, 4.4.2 이하 서버가 대기 프로세스를 확인하기 전에 HTTP 접근 토큰을 보내던 보안 문제를 반영한다. `.mcp.json`·`.codex/config.toml`의 `--from`, `--exclude-newer`를 새 `plugin.cfg`에 맞추고, 서버 익명 telemetry를 `--disable-telemetry`와 `GODOT_AI_DISABLE_TELEMETRY=1`로 끈다.
 - 예제 분리: 공통 기능 예제를 `scenes/main.tscn`·`scenes/demo.gd`·`scenes/transition_demo.*`·`assets/demo/`에서 `examples/demo/`로 옮겼다. 기본 `main_scene`은 `res://game/main.tscn`이고 `exclude_demo` 기본값은 `true`(`examples/*` 제외)다. 예제는 에디터에서 장면만 실행해도 초기화 훅과 `App.initialize()`를 거친다.
@@ -14,7 +31,7 @@
 - Godot AI는 폴더를 덮어쓰지 말고 에디터 **Godot AI** 독의 **Update**로 올린 뒤 두 MCP 설정 파일을 맞춘다. 독에서 서버를 직접 시작하는 경우 독 설정에서 telemetry를 끈다.
 - 파생 게임은 `AGENTS.md`의 Project information 절에 게임 정보와 템플릿 출처를 기록한다.
 
-## 미출시 — 런타임·설정·회귀 검사 보완 (2026-11-27)
+## v0.1.0 태그(2026-11-29)에 포함 — 런타임·설정·회귀 검사 보완 (2026-11-27)
 
 - 오디오: `menu`·`quit_dialog`·`overlay` 등 focus 외 pause 중에는 `BGM`·`SFX`만 정지하고 메뉴 조작을 위한 `UI` 효과음(`AudioManager.play_ui()`)은 바로 재생한다. 이전에는 메뉴가 열려 있는 동안 `UI` 효과음도 일시 정지되어 메뉴를 닫을 때 밀린 소리가 한꺼번에 재생되었다. `SFX`와 `UI`의 동시 재생 한도(`MAX_EFFECTS`)도 버스별로 분리했다. `AudioManager.play_bgm(stream, restart = false)`은 같은 스트림이 이미 재생 중이거나 일시 정지(`stream_paused`) 중이면 위치를 유지하고 `restart = true`일 때만 처음부터 다시 재생한다.
 - 입력·게임패드 UI: 키보드 바인딩에 `physical_keycode`가 있으면 저장·복원 시 `keycode=0`으로 정규화하여 물리 키 위치 기준으로 일관되게 비교하고, 창 환경에서는 현재 키보드 배열 글자로 표시한다. 다른 키로 바꾼 `pause` action도 다른 칸에 Escape가 없을 때는 캡처 UI에서 수정키 없는 단독 Escape로 다시 할당할 수 있다. 시작 시 `ui_accept`·`ui_cancel`에 게임패드 A·B 버튼 기본값을 보강하고 `PauseMenu`·데모 스크롤 컨테이너에 `follow_focus`를 켜 게임패드·키보드만으로 메뉴·목록·대화상자를 조작할 수 있게 했다. 보조 슬롯 개별 해제(`InputManager.clear_slot()`)는 마우스 클릭 시 `active_device` 전환과 충돌하지 않도록 설정 패널에서 키보드/마우스용(`UI_CLEAR_SECONDARY_KEYBOARD`)과 컨트롤러용(`UI_CLEAR_SECONDARY_CONTROLLER`) 버튼을 분리했다. 지원 범위를 벗어난 마우스·패드 버튼 입력은 `encode_event()` 단계에서 거절한다.
@@ -33,7 +50,7 @@
 - 새 사용자의 `Settings.defaults().language`는 미지원 OS 언어 코드를 그대로 남기지 않고 등록된 번역 또는 프로젝트 fallback 언어로 결정된다.
 - `StoreService`에 동시에 여러 요청을 보낼 때 즉시 `ERR_BUSY`를 기대하던 코드는 최대 32건까지 순차 실행됨을 전제로 맞춘다.
 
-## 미출시 — 점검 보완 (2026-11-04)
+## v0.1.0 태그(2026-11-29)에 포함 — 점검 보완 (2026-11-04)
 
 - 저장: Windows의 rename(원본 삭제 후 이동)이 중단되어 `.tmp`만 남은 경우 SaveManager·Settings·InputManager가 그 내용을 복구한다. SaveManager는 복구한 진행을 원본 경로에 다시 저장한다. 이전에는 새 게임으로 시작하여 진행이 사라질 수 있었다.
 - Settings: 새 사용자의 `language` 기본값을 `"en"`에서 OS 언어로 변경. 이전에는 설정을 한 번 저장하면 다음 실행부터 OS 언어 대신 영어가 고정되었다.
@@ -51,7 +68,7 @@
 - `toggle_fullscreen()`은 더 이상 `preview_started`·`preview_finished`를 보내지 않는다. 단축키 전환을 감지하려면 `options_applied` 또는 `Settings.changed`를 구독한다.
 - 게임이 `language` 기본값 `"en"`을 전제했다면 init hook 이후 직접 지정하거나 `Settings.defaults()` 결과를 확인한다. 이미 저장된 사용자 설정은 바뀌지 않는다.
 
-## 미출시 — 개발 착수 보완 (2026-10-07)
+## v0.1.0 태그(2026-11-29)에 포함 — 개발 착수 보완 (2026-10-07)
 
 - 재사용 UI: `PauseMenu`(Esc / Start, 계속하기·설정·종료)와 `QuitDialogs`(종료 확인, 저장 실패 시 머무르기·재시도·저장 없이 종료). App이 기본 인스턴스 `App.dialogs`를 소유한다.
 - 창 닫기: `quit_failed` 구독자가 없으면 기본 저장 실패 대화상자를 표시한다. 초기화 전·init hook 실패 후에는 창 닫기를 바로 허용한다. init 실패 시 화면에 오류 문구를 표시한다.
@@ -70,7 +87,7 @@
 - export preset 6~8번에 직접 만든 preset이 있다면 9번 이후로 옮긴 뒤 configure를 실행한다. 그대로 두면 configure가 실패하고 파일을 바꾸지 않는다.
 - 데모(`scenes/demo.gd`)의 자체 종료 대화상자는 `App.dialogs`로 대체되었다.
 
-## 미출시 — 검증 후 보완 (2026-10-04)
+## v0.1.0 태그(2026-11-29)에 포함 — 검증 후 보완 (2026-10-04)
 
 - 초기화 hook을 `before_app_initialize() -> Dictionary` / `{"error": OK}` 계약으로 변경. 서명·결과·런타임 실패 시 App·저장·장면 진입 차단.
 - 잘못된 설정 값의 전체 파일 검증과 원본·메모리 보호. 설정 변경은 저장 성공 후에만 반영.

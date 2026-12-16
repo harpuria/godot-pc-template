@@ -3,9 +3,9 @@
 Project: godot-pc-template  
 Godot: **4.7.2 Standard**  
 Language: GDScript  
-Targets: Windows / macOS / Linux (Steam Deck)  
+Targets: Windows / macOS (Linux는 preset을 직접 추가)  
 Distribution: Steam / itch.io / 단독 배포  
-Template Version: **0.1.0**
+Template Version: **0.2.0**
 
 Godot 기반 PC 게임 제작을 바로 시작할 수 있는 공통 템플릿이다. 세이브, 환경 설정, 오디오, 장면 전환, 화면 옵션, 입력 재설정, 일시 정지 메뉴, 종료 확인 기능이 기본 구성되어 있으며, 실제 게임은 `game/` 폴더에 작성한다.
 
@@ -47,7 +47,7 @@ Godot 기반 PC 게임 제작을 바로 시작할 수 있는 공통 템플릿이
 | 일시 정지 메뉴 | `Esc`, 패드 `Start` 또는 `Open pause menu` | 게임을 멈추고 계속하기·설정·종료 메뉴를 연다 |
 | 종료 확인 | `Quit` 또는 창 닫기(X) | 저장 후 종료를 확인하며, 저장 실패 시 머무르기·재시도·저장 없이 종료를 선택한다 |
 | 장면 전환 | `Scene transition` → `Back to demo` | 장면이 바뀌어도 세이브·설정·오디오 관리자가 유지된다 |
-| 스토어 요청 연습 | `Unlock demo achievement`, `Submit demo score` | Debug 빌드에서 `mock=true` 응답을 확인한다 |
+| 스토어 요청 연습 | `Unlock demo achievement`, `Submit demo score` | Debug 빌드에서 `mock=true` 응답을 확인한다(예제를 단독 실행할 때만 Mock을 켠다) |
 
 기본 조작은 `WASD`/방향키/왼쪽 스틱 이동, `Space`/좌클릭/패드 `A` 기본 행동이며, 메뉴와 대화상자는 방향키·`Tab`·패드(D-pad/스틱, `A` 선택, `B` 취소)로 조작한다.
 
@@ -80,16 +80,17 @@ godot --headless --path . --script res://tools/configure.gd
 
 ## 4. PC 실행 파일 만들기
 
-**Editor → Manage Export Templates**에서 **4.7.2** export templates를 설치하면 **Project → Export**에서 아래 9개 프리셋을 바로 사용할 수 있다.
+**Editor → Manage Export Templates**에서 **4.7.2** export templates를 설치하면 **Project → Export**에서 아래 6개 프리셋을 바로 사용할 수 있다.
 
-| 배포 방식 | Windows | macOS | Linux |
-| --- | --- | --- | --- |
-| 단독 배포 (스토어 없음) | `Windows Standalone` | `macOS Standalone` | `Linux Standalone` |
-| itch.io | `Windows Itch` | `macOS Itch` | `Linux Itch` |
-| Steam | `Windows Steam` | `macOS Steam` | `Linux Steam` |
+| 배포 방식 | Windows | macOS |
+| --- | --- | --- |
+| 단독 배포 (스토어 없음) | `Windows Standalone` | `macOS Standalone` |
+| itch.io | `Windows Itch` | `macOS Itch` |
+| Steam | `Windows Steam` | `macOS Steam` |
 
-- **Windows / Linux**: `x86_64` 실행 파일과 `.pck`가 생성되며, 폴더 안의 파일을 함께 배포한다(Steam Deck은 Linux 빌드를 네이티브로 실행).
+- **Windows**: `x86_64` 실행 파일과 `.pck`가 생성되며, 폴더 안의 파일을 함께 배포한다.
 - **macOS**: Intel·Apple Silicon 공용 Universal `.app`이 담긴 `.zip`이 생성된다.
+- Linux·Steam Deck 빌드가 필요하면 [배포 안내](docs/DISTRIBUTION.md#linux--steam-deck-선택)에 따라 preset을 직접 추가한다.
 - 처음 export하기 전에 [3단계의 `configure.gd`](#3-내-게임-시작하기)를 한 번 실행해 `build/` 출력 폴더를 생성해야 한다.
 
 **Steam SDK는 기본 포함되어 있지 않다.** 업적·리더보드·오버레이 연동은 [Steam 안내](docs/STEAM.md)를 참고하며, SDK 없이 빌드한 Release도 로컬 게임으로 정상 동작한다. macOS 프리셋은 로컬 테스트용 ad-hoc 서명 상태이므로 공개 배포 전 서명·공증은 [배포 안내](docs/DISTRIBUTION.md)를 따른다.
@@ -113,7 +114,7 @@ godot --headless --path . --script res://tools/configure.gd
 | 구성 요소 | 버전 / 상태 |
 | --- | --- |
 | Godot / 내장 GDScript | **4.7.2** 고정, MIT |
-| PC 템플릿 | **0.1.0**, 자체 GDScript, [MIT](LICENSE) |
+| PC 템플릿 | **0.2.0**, 자체 GDScript, [MIT](LICENSE) |
 | Godot AI (에디터 MCP 애드온) | **4.6.2** ([`hi-godot/godot-ai` `v4.6.2`](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2)), 순수 GDScript(네이티브 SDK 없음), [MIT](addons/godot_ai/LICENSE); 기본 활성화·export 제외·서버 telemetry 끔 |
 | 외부 런타임 애드온 / 네이티브 SDK | 없음 |
 | 스토어 서비스(`StoreService`) / Adapter / Mock | 저장소 내장 구현; Mock은 Debug 전용 |

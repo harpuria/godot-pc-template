@@ -2,23 +2,23 @@
 
 버전은 임의로 올리지 않으며, 아래의 **채택 BOM**(현재 포함·사용 중)과 **미포함 도구 및 SDK**(게임별 선택 사항)를 구분해 관리한다.
 
-## 채택 BOM — PC Template 0.1.0
+## 채택 BOM — PC Template 0.2.0
 
 | 구성 요소 | 버전 및 출처 | 라이선스 | 현재 상태 |
 | --- | --- | --- | --- |
 | Godot Engine Standard | `4.7.2.stable.official.ed1daf0bf` ([릴리스](https://godotengine.org/download/archive/4.7.2-stable/), [소스](https://github.com/godotengine/godot/tree/4.7.2-stable)) | MIT + 내장 서드파티 고지 | 프로젝트 고정 엔진 |
 | GDScript | Godot 4.7.2 내장 | Godot 라이선스 | 별도 설치 불필요 |
-| PC 공통 프레임워크 (`autoload/`, `core/`, `services/`, `ui/`) | `0.1.0` (이 저장소) | [MIT](../LICENSE) | 저장소 내장 |
+| PC 공통 프레임워크 (`autoload/`, `core/`, `services/`, `ui/`) | `0.2.0` (이 저장소) | [MIT](../LICENSE) | 저장소 내장 |
 | Godot AI (`addons/godot_ai/`) | `4.6.2` ([`hi-godot/godot-ai` `v4.6.2`](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2), 순수 GDScript·네이티브 SDK 없음) | [MIT](../addons/godot_ai/LICENSE) | 에디터 기본 활성화, 모든 export 프리셋에서 제외, 서버 telemetry 끔 |
-| PC export templates (Windows / macOS / Linux) | `4.7.2` ([공식 아카이브](https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz)) | Godot 및 내장 서드파티 라이선스 | 빌드 환경에 설치(Git 제외) |
+| PC export templates (Windows / macOS) | `4.7.2` ([공식 아카이브](https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz)) | Godot 및 내장 서드파티 라이선스 | 빌드 환경에 설치(Git 제외) |
 | 예제 음원(WAV, `examples/demo/audio/`) / 아이콘(SVG) | 자체 생성 사인파 음원 및 자체 제작 아이콘 | 외부 에셋 라이브러리 무관 | 저장소 내장 |
 | 외부 런타임 애드온 / 네이티브 SDK | 없음 | 해당 없음 | 미설치 |
 
 버전 및 무결성 세부 기록:
 
 - **Godot 엔진 고정**: 기준 버전은 `.godot-version`과 `GameConfig.ENGINE_VERSION` 두 곳 모두 `4.7.2`다(`configure.gd`와 `write_engine_notices.gd`가 실행 시 일치 여부를 검증). 2026-12-10에 **4.8-stable**이 나왔지만, 2026-12-16 기준 Godot AI 4.6.2의 업스트림 자격 검증(`docs/verification/godot-builds-v1.json`)은 4.7.0·4.7.2만 포함하므로 4.7.2를 유지한다. 엔진 버전을 올릴 때는 Godot AI 지원 범위를 확인하고 모바일 템플릿과 함께 검증한다.
-- **Godot AI (`v4.6.2`, 2026-12-16 탑재)**: 커밋 `a41fa126cc115ce23837bbf26101751bc0d6924a`, `godot-ai-v4-plugin.zip` SHA-256 `3b47ea425873a76de25b67d1920913290d5ac59dafdf6a3f84046e53d436b9b3`, 설치 트리 해시(`tree_sha256`) `d2866821e83ec7676d435b5d904b9dc87f8a7d6e6e0c088f53e27abb382d76f6`(345개 파일). 릴리스 `manifest.json`의 RSA 서명을 4.4.2 플러그인에 들어 있던 공개 키로 확인했고, 설치 파일 345개의 해시가 manifest와 모두 일치했다. 아키텍처에 무관한 순수 GDScript 에디터 플러그인이며, 로컬 MCP 연결 시에만 호스트의 `uv`(0.9.25 이상, Python `>=3.11,<3.15`)로 `godot-ai==4.6.2`를 실행한다(`--exclude-newer` `2026-12-15T14:25:37Z`). 4.5.0에서 4.4.2 이하 서버가 대기 프로세스를 확인하기 전에 HTTP 접근 토큰을 보내던 보안 문제가 고쳐졌다. 업스트림 `godot-builds-v1.json`이 Godot **4.7.2**(Linux·macOS·Windows) 자격 검증을 포함한다. 서버 telemetry는 `.mcp.json`·`.codex/config.toml`의 `--disable-telemetry`와 `GODOT_AI_DISABLE_TELEMETRY=1`로 끈다(attach 브리지가 띄우는 서버에도 적용). 에디터 GUI 로드와 회귀 검사는 CI(Linux headless·Xvfb)로 확인한다. `exclude_filter`(`addons/godot_ai/*`)와 `GodotAIStripAutoload`로 배포 패키지에서는 완전히 빠지며, 플러그인 업데이트는 파일 덮어쓰기 대신 에디터 **Godot AI** 독의 **Update**를 사용한다.
-- **GitHub Actions CI**: Node 24 기반 `actions/checkout@v5`, `actions/cache@v5`, `actions/upload-artifact@v6`을 사용한다.
+- **Godot AI (`v4.6.2`, 2026-12-16 탑재)**: 커밋 `a41fa126cc115ce23837bbf26101751bc0d6924a`, `godot-ai-v4-plugin.zip` SHA-256 `3b47ea425873a76de25b67d1920913290d5ac59dafdf6a3f84046e53d436b9b3`, 설치 트리 해시(`tree_sha256`) `d2866821e83ec7676d435b5d904b9dc87f8a7d6e6e0c088f53e27abb382d76f6`(345개 파일). 릴리스 `manifest.json`의 RSA 서명을 4.4.2 플러그인에 들어 있던 공개 키로 확인했고, 설치 파일 345개의 해시가 manifest와 모두 일치했다. 아키텍처에 무관한 순수 GDScript 에디터 플러그인이며, 로컬 MCP 연결 시에만 호스트의 `uv`(0.9.25 이상, Python `>=3.11,<3.15`)로 `godot-ai==4.6.2`를 실행한다(`--exclude-newer` `2026-12-15T14:25:37Z`). 4.5.0에서 4.4.2 이하 서버가 대기 프로세스를 확인하기 전에 HTTP 접근 토큰을 보내던 보안 문제가 고쳐졌다. 업스트림 `godot-builds-v1.json`이 Godot **4.7.2**(Linux·macOS·Windows) 자격 검증을 포함한다. 서버 telemetry는 `.mcp.json`·`.codex/config.toml`의 `--disable-telemetry`와 `GODOT_AI_DISABLE_TELEMETRY=1`로 끈다(attach 브리지가 띄우는 서버에도 적용). 에디터 GUI 로드와 회귀 검사는 CI(Linux headless·Xvfb, macOS headless)로 확인한다. `exclude_filter`(`addons/godot_ai/*`)와 `GodotAIStripAutoload`로 배포 패키지에서는 완전히 빠지며, 플러그인 업데이트는 파일 덮어쓰기 대신 에디터 **Godot AI** 독의 **Update**를 사용한다.
+- **GitHub Actions CI**: Node 24 기반 `actions/checkout@v7`, `actions/cache@v6`, `actions/upload-artifact@v7`(2026-12-16 기준 각 최신 메이저)을 사용한다. Linux(`ubuntu-latest`)와 macOS(`macos-latest`) 두 작업이 같은 `tools/validate.sh`를 실행한다.
 
 ## 모바일 템플릿과의 관계
 

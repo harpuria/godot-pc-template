@@ -27,11 +27,8 @@ godot --headless --path . --script res://tools/configure.gd
 | `macOS Standalone` | `standalone` | `build/macos/standalone/pc-template.zip` |
 | `macOS Itch` | `itch` | `build/macos/itch/pc-template.zip` |
 | `macOS Steam` | `steam` | `build/macos/steam/pc-template.zip` |
-| `Linux Standalone` | `standalone` | `build/linux/standalone/pc-template.x86_64` 및 `.pck` |
-| `Linux Itch` | `itch` | `build/linux/itch/pc-template.x86_64` 및 `.pck` |
-| `Linux Steam` | `steam` | `build/linux/steam/pc-template.x86_64` 및 `.pck` |
 
-`executable_name`을 변경하고 `configure.gd`를 실행하면 출력 파일명도 함께 바뀐다. Windows와 Linux는 `.pck` 파일(및 추가 네이티브 라이브러리)이 실행 파일 옆에 생성되므로 실행 파일만 따로 복사하지 말고 **폴더 전체**를 배포한다([Godot Windows export 문서](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_windows.html)).
+`executable_name`을 변경하고 `configure.gd`를 실행하면 출력 파일명도 함께 바뀐다. Windows는 `.pck` 파일(및 추가 네이티브 라이브러리)이 실행 파일 옆에 생성되므로 실행 파일만 따로 복사하지 말고 **폴더 전체**를 배포한다([Godot Windows export 문서](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_windows.html)).
 
 ## Windows
 
@@ -63,9 +60,9 @@ godot --headless --path . --export-release "macOS Steam"
 - 웹 브라우저로 내려받은 ZIP에는 격리(`quarantine`) 속성이 붙어 미공증 앱 실행이 Gatekeeper에 차단된다(최신 macOS에서는 우클릭 열기도 막혀 **시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기**를 거쳐야 함). 공개 다운로드 배포 시에는 Apple Developer ID 서명·공증·티켓 스탬핑(stapling)을 거친 뒤 다른 Mac에서 실행을 확인한다([Godot macOS 서명·공증 문서](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html#code-signing-and-notarization)).
 - `.app` 번들 및 내부 바이너리 이름은 `executable_name`이 아니라 `[app] name`을 따르므로, Steamworks의 macOS 실행 경로(Launch Option)에는 이 `.app` 이름을 지정한다.
 
-## Linux / Steam Deck
+## Linux / Steam Deck (선택)
 
-기본 아키텍처는 `x86_64`이며, Steam Deck 역시 `x86_64` Linux이므로 호환 계층(Proton) 없이 네이티브로 실행된다.
+템플릿은 Linux preset을 기본으로 만들지 않는다. 필요하면 **Project → Export**에서 **Add → Linux** preset을 6번 이후에 추가한다. `configure.gd`는 0~5번만 관리하므로 추가한 preset의 이름·`custom_features`(`standalone`/`itch`/`steam`)·`include_filter`·`exclude_filter`·출력 경로는 Windows preset을 참고해 직접 맞춘다. 아키텍처는 `x86_64`이며, Steam Deck도 `x86_64` Linux라 Proton 없이 네이티브로 실행된다.
 
 ```bash
 godot --headless --path . --export-debug "Linux Standalone"
@@ -80,21 +77,20 @@ godot --headless --path . --export-release "Linux Steam"
 
 ## 단독 배포 (Standalone)
 
-스토어 없이 웹사이트나 직접 링크로 배포할 때는 `Standalone` 프리셋 산출물(Windows·Linux 폴더 또는 macOS ZIP)을 전달한다. 스토어 서비스는 자동으로 비활성(`available = false`) 처리되고 로컬 저장·설정·입력만으로 동작하며, 설치 폴더에 쓰기 권한이 없어도 `user://` 경로에 정상 저장된다.
+스토어 없이 웹사이트나 직접 링크로 배포할 때는 `Standalone` 프리셋 산출물(Windows 폴더 또는 macOS ZIP)을 전달한다. 스토어 서비스는 자동으로 비활성(`available = false`) 처리되고 로컬 저장·설정·입력만으로 동작하며, 설치 폴더에 쓰기 권한이 없어도 `user://` 경로에 정상 저장된다.
 
 게임 조작 안내와 `third_party/` 라이선스 고지문을 함께 동봉한다(자동 업데이터·설치 마법사·DRM은 필요 시 별도 구성).
 
 ## itch.io 배포
 
-itch.io는 별도 런타임 SDK가 필요 없다. `Itch` 프리셋으로 빌드한 Windows·Linux 폴더(또는 압축본)와 macOS ZIP을 웹에서 직접 올리거나 `butler`로 업로드한다(`user/game`을 본인 프로젝트 경로로 변경).
+itch.io는 별도 런타임 SDK가 필요 없다. `Itch` 프리셋으로 빌드한 Windows 폴더(또는 압축본)와 macOS ZIP을 웹에서 직접 올리거나 `butler`로 업로드한다(`user/game`을 본인 프로젝트 경로로 변경).
 
 ```bash
 butler push build/windows/itch user/game:windows --userversion 0.1.0
 butler push build/macos/itch/pc-template.zip user/game:mac --userversion 0.1.0
-butler push build/linux/itch user/game:linux --userversion 0.1.0
 ```
 
-`--userversion`은 `config/game.cfg`의 `[app] version`과 맞추고, 채널 이름에는 `windows`·`mac`·`linux`처럼 OS가 드러나는 이름을 쓴다. 업로드 후 itch.io 앱 설치와 웹 브라우저 다운로드를 각각 확인한다([butler 문서](https://itch.io/docs/butler/pushing.html)).
+`--userversion`은 `config/game.cfg`의 `[app] version`과 맞추고, 채널 이름에는 `windows`·`mac`처럼 OS가 드러나는 이름을 쓴다. 업로드 후 itch.io 앱 설치와 웹 브라우저 다운로드를 각각 확인한다([butler 문서](https://itch.io/docs/butler/pushing.html)).
 
 ## Steam 배포
 
@@ -114,7 +110,7 @@ Steam Deck 호환성 등급(Verified)을 목표로 할 때 게임에서 추가�
 ## 출시 전 최종 체크리스트
 
 - 각 대상 OS에서 Debug와 Release 빌드를 직접 실행하고, Release 빌드에서 Mock이 비활성화되는지 확인한다.
-- Windows(`.exe` + `.pck` + 네이티브 DLL), macOS(`.app` 권한·서명·공증·Universal 실행), Linux(실행 권한·Steam Deck 구동)를 점검한다.
+- Windows(`.exe` + `.pck` + 네이티브 DLL), macOS(`.app` 권한·서명·공증·Universal 실행), Linux preset을 추가했다면 Linux(실행 권한·Steam Deck 구동)를 점검한다.
 - 신규 유저 상태와 기존 세이브 파일 마이그레이션, 저장 실패 시 대화상자 동작을 확인한다.
 - 패키지 안에 `config/game.cfg`, 게임 데이터, `third_party/*.txt` 라이선스 고지는 포함되고 `addons/godot_ai`, `tests`, `tools`, 문서, 로컬 비밀 파일은 제외되었는지 확인한다.
 - 모든 프리셋은 `all_resources` 모드를 쓰므로 불필요한 작업용 에셋은 `extra_exclude_filter`로 걸러내고, Steam 전용 플러그인은 `steam_only_filter="addons/godotsteam/*"` 등으로 타 채널 빌드에서 제외한다.
