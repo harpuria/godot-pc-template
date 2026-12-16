@@ -2,7 +2,22 @@
 
 ## 0.2.0 — 2026-12-16 (태그 전)
 
-아래 두 묶음이 0.2.0이다. 기본 첫 장면과 export 대상, 스토어 기본값이 바뀌어 버전을 올렸다. Git 태그 `v0.2.0`은 아직 만들지 않았다.
+아래 세 묶음이 0.2.0이다. 기본 첫 장면과 export 대상, 스토어 기본값이 바뀌어 버전을 올렸다. Git 태그 `v0.2.0`은 아직 만들지 않았다.
+
+### GodotSteam Steam Adapter
+
+- `services/store/steam_store_adapter.gd`(`SteamStoreAdapter`): GodotSteam 4.24 GDExtension으로 업적(`setAchievement` → `storeStats` → `user_stats_stored`), 리더보드(`findLeaderboard` → `uploadLeaderboardScore`), 오버레이를 처리한다. 플러그인이 없어도 프로젝트가 열리며, Steam 채널 + `store_enabled=true` + `mode="native"`일 때만 등록된다.
+- 플러그인은 저장소에 넣지 않는다. `tools/install_godotsteam.sh`가 `tools/godotsteam.lock`의 버전·SHA-256으로 Codeberg 공식 릴리스를 받아 `addons/godotsteam/`(Git 제외)에 설치한다. 해시는 아직 비어 있어 처음 한 번 `--pin`이 필요하다.
+- `config/game.cfg`: `steam_only_filter` 기본값을 `addons/godotsteam/*`로 바꾸고 `[steam] app_id`, `keep_best_score`를 추가했다.
+- `configure.gd`: `macOS Steam` preset에 Library Validation 해제와 DYLD 환경 변수 허용 entitlement를 기본값으로 넣는다.
+- 회귀 검사: `tests/steam_adapter.tscn`과 `tools/validate.sh`의 `steam-adapter` 검사를 추가했다(가짜 Steam 객체 사용).
+
+기존 게임 적용:
+
+- `game/game_init.gd`는 게임 소유 파일이라 덮어쓰지 않는다. Steam Adapter를 쓰려면 `before_app_initialize()` 끝에 `SteamStoreAdapter.register_if_configured()`를 호출하고 오류를 반환하는 세 줄을 옮긴다. 직접 만든 Steam Adapter를 이미 등록하는 게임은 그대로 둔다.
+- `config/game.cfg`에 `[steam]` 섹션을 추가하고, `steam_only_filter`가 비어 있으면 `addons/godotsteam/*`를 넣는다.
+- configure를 다시 실행하면 `macOS Steam` preset에 두 entitlement가 생긴다. 이미 값을 정해 둔 게임은 유지된다.
+- `.gitignore`에 `addons/godotsteam/`를 추가하고, 설치 후 [Steam 켜기](../STEAM.md#steam-켜기) 절차를 따른다.
 
 ### PC 대상·스토어 기본값·게임 테스트·CI
 

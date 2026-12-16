@@ -94,7 +94,7 @@ butler push build/macos/itch/pc-template.zip user/game:mac --userversion 0.1.0
 
 ## Steam 배포
 
-`Steam` 프리셋으로 빌드하고 Steamworks에서 OS별 Depot과 Launch Option을 설정한다. Steam 스토어를 통한 배포 자체는 SDK 없이도 가능하며, 업적·리더보드·오버레이 연동이 필요할 때만 [Steam 안내](STEAM.md)에 따라 Adapter를 연결한다.
+`Steam` 프리셋으로 빌드하고 Steamworks에서 OS별 Depot과 Launch Option을 설정한다. Steam 스토어를 통한 배포 자체는 SDK 없이도 가능하며, 업적·리더보드·오버레이 연동이 필요할 때만 [Steam 켜기](STEAM.md#steam-켜기)에 따라 GodotSteam을 설치하고 내장 Adapter를 켠다. 이때 `macOS Steam` preset에는 Steam 라이브러리용 entitlement가 들어가며, Developer ID 서명은 Xcode codesign으로 한다([macOS 서명](STEAM.md#macos-서명)).
 
 SteamPipe 업로드용 VDF 예시는 [docs/distribution/README.md](distribution/README.md)에 있다(macOS는 ZIP이 아니라 압축을 푼 `.app` 번들을 Depot 폴더에 배치해야 함).
 
@@ -113,4 +113,4 @@ Steam Deck 호환성 등급(Verified)을 목표로 할 때 게임에서 추가�
 - Windows(`.exe` + `.pck` + 네이티브 DLL), macOS(`.app` 권한·서명·공증·Universal 실행), Linux preset을 추가했다면 Linux(실행 권한·Steam Deck 구동)를 점검한다.
 - 신규 유저 상태와 기존 세이브 파일 마이그레이션, 저장 실패 시 대화상자 동작을 확인한다.
 - 패키지 안에 `config/game.cfg`, 게임 데이터, `third_party/*.txt` 라이선스 고지는 포함되고 `addons/godot_ai`, `tests`, `tools`, 문서, 로컬 비밀 파일은 제외되었는지 확인한다.
-- 모든 프리셋은 `all_resources` 모드를 쓰므로 불필요한 작업용 에셋은 `extra_exclude_filter`로 걸러내고, Steam 전용 플러그인은 `steam_only_filter="addons/godotsteam/*"` 등으로 타 채널 빌드에서 제외한다.
+- 모든 프리셋은 `all_resources` 모드를 쓰므로 불필요한 작업용 에셋은 `extra_exclude_filter`로 걸러내고, Steam 전용 플러그인은 `steam_only_filter`(기본 `addons/godotsteam/*`)로 타 채널 빌드에서 제외한다.

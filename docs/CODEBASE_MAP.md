@@ -11,6 +11,7 @@ project.godot
   └─ scenes/bootstrap.tscn
        ├─ app/init_script (기본 game/game_init.gd)
        │    .before_app_initialize() -> Dictionary (명시적인 error=OK 확인; 실패 시 오류 문구 표시)
+       │    └─ SteamStoreAdapter.register_if_configured() (steam 채널 + store_enabled + native일 때만)
        ├─ App.initialize()
        │    ├─ channel + feature + mode → StoreService / Adapter 선택
        │    └─ SaveManager.load_slot()
@@ -37,6 +38,7 @@ project.godot
 | 공통 UI 문구·번역·언어 선택 | `ui/i18n/ui.csv`, `ui/settings/settings_panel.gd`, `docs/HOWTO.md` 번역 절 |
 | 장면 전환·로딩 | `autoload/scene_manager.gd`, `ui/loading/loading.tscn` |
 | ESD 서비스·외부 SDK | `docs/STEAM.md`, `docs/DEPENDENCIES.md`, `services/store/` |
+| GodotSteam 설치·Steam Adapter | `tools/install_godotsteam.sh`, `tools/godotsteam.lock`, `services/store/steam_store_adapter.gd`, `config/game.cfg`의 `[steam]` |
 | 게임 이름·버전·저장 위치·bundle | `config/game.cfg`, `tools/configure.gd` |
 | export preset·서명·패키징·업로드 | `docs/DISTRIBUTION.md`, `export_presets.cfg`, `docs/distribution/` |
 | 에디터 MCP 연결·교체 | [README의 연결 절차](../README.md#ai-클라이언트-연결-및-교체), `.codex/config.toml`, `.mcp.json`, `project.godot`의 `editor_plugins/enabled` |
@@ -51,7 +53,7 @@ project.godot
 ## 설정 전파
 
 - 런타임: `config/game.cfg` → GameConfig → App/관리자. 변경 후 재실행한다.
-- 프로젝트·export: `config/game.cfg` → `tools/configure.gd` → `project.godot`, 여섯 preset(0~5번; Windows·macOS × 세 채널, 6번 이후에 직접 추가한 preset은 건드리지 않음). 공통 UI 번역(`ui/i18n/ui.*.translation`)이 빠져 있으면 등록하고, 기본 활성화된 에디터 MCP 플러그인 `addons/godot_ai`의 `_mcp_game_helper` Autoload를 유지한다. Godot AI를 끄면 configure가 해당 helper 등록을 정리한다. configure는 모든 export preset에서 `addons/godot_ai/*`를 제외한다(`GodotAIStripAutoload`가 배포 팩의 `_mcp_game_helper` 항목도 제거). 게임이 이미 정의한 InputMap 바인딩과 기존 SDK·서명 옵션은 보존한다.
+- 프로젝트·export: `config/game.cfg` → `tools/configure.gd` → `project.godot`, 여섯 preset(0~5번; Windows·macOS × 세 채널, 6번 이후에 직접 추가한 preset은 건드리지 않음). 공통 UI 번역(`ui/i18n/ui.*.translation`)이 빠져 있으면 등록하고, 기본 활성화된 에디터 MCP 플러그인 `addons/godot_ai`의 `_mcp_game_helper` Autoload를 유지한다. Godot AI를 끄면 configure가 해당 helper 등록을 정리한다. configure는 모든 export preset에서 `addons/godot_ai/*`를 제외한다(`GodotAIStripAutoload`가 배포 팩의 `_mcp_game_helper` 항목도 제거). 게임이 이미 정의한 InputMap 바인딩과 기존 SDK·서명 옵션은 보존한다. `steam_only_filter`(기본 `addons/godotsteam/*`)는 Standalone·Itch preset의 제외 목록에 붙고, `macOS Steam` preset에는 Library Validation 해제·DYLD 환경 변수 허용 entitlement가 기본값으로 들어간다.
 - 배포 채널: preset의 `standalone` / `itch` / `steam` feature가 config보다 우선한다. Editor의 `auto`는 standalone이다.
 - 사용자 설정: 전체 파일 검증 / 디스크 저장 성공 → `Settings.changed` → 오디오 버스. 화면 후보는 WindowManager가 즉시 적용하고 확인 후 Settings에 저장한다. 확인 실패는 `preview_failed` → SettingsPanel의 `operation_failed`로 전달한다.
 - 바인딩: InputManager가 등록된 action의 허용된 입력 필드만 ConfigFile에 기록한다. 아직 등록되지 않은 action의 저장값은 보존한다. `ui_*` action은 재설정 대상에서 제외한다.
@@ -78,6 +80,7 @@ GODOT=/path/to/Godot tools/validate.sh    # 예: macOS /Applications/Godot.app/C
 | bootstrap-failure (기본 / `--runtime-error`) | `--scene res://tests/bootstrap_failure.tscn [-- --runtime-error]` | `entry_blocked=true message_shown=true` 후 창 닫기 요청으로 종료 |
 | bootstrap-scene-error | `--scene res://tests/bootstrap_failure.tscn -- --main-scene-error` | 지연 로드 실패 후 `deferred=true message_shown=true` |
 | game-tests | `--scene res://tests/game_tests.tscn` | `tests/game/`의 모든 테스트를 실행해 `GAME_TESTS: N files, M checks, 0 failures` |
+| steam-adapter | `--scene res://tests/steam_adapter.tscn` | 가짜 Steam 객체로 등록 조건과 업적·리더보드·오버레이 흐름을 확인해 `STEAM_ADAPTER: N checks, 0 failures` |
 | gui-integration (`--gui` 선택 시) | `--audio-driver Dummy --scene res://tests/integration.tscn` (headless 제외) | 창·화면 rollback 검사를 포함한 `INTEGRATION: N checks, 0 failures` |
 
 모든 검사는 exit 0이어야 하고 로그에 `SCRIPT ERROR`·`Parse Error`·`ERROR:`·객체 누수가 없어야 한다(Godot은 스크립트 오류 뒤에도 exit 0일 수 있다). 예외는 실패 주입 검사의 `Game init script failed`와 `deliberate_init_failure`, 저장 변환의 `deliberate_migration_failure`, 장면으로 지정한 Theme의 `Cannot open main scene` 오류뿐이다. 로그는 `build/validation_logs/`에 남는다.
