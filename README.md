@@ -15,11 +15,13 @@ Godot 기반 PC 게임 제작을 바로 시작할 수 있는 공통 템플릿이
 
 1. [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) **Standard**를 설치한다.
 2. Godot 실행 후 **Import**를 눌러 이 폴더의 `project.godot`를 연다.
-3. **F5**를 눌러 `PC TEMPLATE` 데모 화면이 뜨면 준비 완료다.
+3. **F5**를 눌러 빈 첫 장면(`game/main.tscn`)이 뜨고 `Esc`로 일시 정지 메뉴가 열리면 준비 완료다. 공통 기능 예제는 아래 [공통 기능 둘러보기](#2-공통-기능-둘러보기)에서 따로 실행한다.
 
 ### AI 클라이언트 연결 및 교체
 
-에디터에는 **Godot AI 4.4.2**([업스트림](https://github.com/hi-godot/godot-ai)) MCP 플러그인이 기본 활성화되어 있다. 게임 실행 자체에는 MCP나 별도 Steam 클라이언트가 필요 없다.
+에디터에는 **Godot AI 4.6.2**([업스트림](https://github.com/hi-godot/godot-ai)) MCP 플러그인이 기본 활성화되어 있다. 게임 실행 자체에는 MCP나 별도 Steam 클라이언트가 필요 없다.
+
+두 설정 파일은 MCP 서버의 익명 사용 통계(telemetry)를 끈 채 실행한다(`--disable-telemetry`, `GODOT_AI_DISABLE_TELEMETRY=1`). 서버를 AI 클라이언트가 아니라 에디터의 **Godot AI** 독에서 직접 시작할 때는 독 설정에서 telemetry를 한 번 꺼 둔다(사용자별 에디터 설정이라 저장소에 남지 않는다).
 
 1. AI 클라이언트와 Godot 양쪽에서 `uvx`를 실행할 수 있도록 **uv 0.9.25 이상**을 설치한다([설치 안내](https://docs.astral.sh/uv/getting-started/installation/)). 첫 연결 시 플러그인과 같은 버전의 서버를 PyPI에서 내려받는다.
 2. Godot 에디터에서 프로젝트를 연 상태로, **같은 프로젝트 루트**에서 Codex 또는 Claude Code를 실행한다. Codex는 프로젝트 신뢰 후 `.codex/config.toml`을, Claude Code는 프로젝트 MCP 승인 후 `.mcp.json`을 읽으며 두 파일에 기본 stdio 연결 설정이 들어 있다(다른 클라이언트는 **Godot AI → Configure**에서 연결).
@@ -28,7 +30,9 @@ Godot 기반 PC 게임 제작을 바로 시작할 수 있는 공통 템플릿이
 
 ## 2. 공통 기능 둘러보기
 
-데모 화면 오른쪽 설정 패널과 아래쪽 버튼은 스크롤하면 모두 볼 수 있다. **Mock**은 Steam 계정이나 서버 없이 업적·리더보드 요청을 시험하는 개발용 가상 구현이다.
+공통 기능 예제는 `examples/demo/demo.tscn`이다. 에디터에서 이 장면을 연 뒤 **F6**(macOS는 `Cmd+R`, 현재 장면 실행)으로 띄운다. 게임 첫 장면과 공통 회귀 테스트는 `examples/`를 쓰지 않으므로 필요 없으면 폴더째 지워도 되고, 남겨 두어도 export에서는 자동으로 빠진다(`[export] exclude_demo=true`).
+
+예제 화면 오른쪽 설정 패널과 아래쪽 버튼은 스크롤하면 모두 볼 수 있다. **Mock**은 Steam 계정이나 서버 없이 업적·리더보드 요청을 시험하는 개발용 가상 구현이다.
 
 | 기능 | 조작 | 동작 결과 |
 | --- | --- | --- |
@@ -50,7 +54,7 @@ Godot 기반 PC 게임 제작을 바로 시작할 수 있는 공통 템플릿이
 ## 3. 내 게임 시작하기
 
 1. [템플릿 적용 절차](docs/template/APPLYING.md)에 따라 새 게임 저장소를 생성한다.
-2. [`config/game.cfg`](config/game.cfg)의 `[app]` 항목을 게임 정보에 맞게 수정한다(첫 장면 골격인 `game/main.tscn`이 기본 준비되어 있다).
+2. [`config/game.cfg`](config/game.cfg)의 `[app]` 항목을 게임 정보에 맞게 수정한다(첫 장면은 기본으로 골격인 `game/main.tscn`을 가리킨다).
 
 ```ini
 name="My First PC Game"
@@ -94,7 +98,7 @@ godot --headless --path . --script res://tools/configure.gd
 
 | 증상 | 확인 사항 |
 | --- | --- |
-| 새 게임 대신 데모 화면이 뜸 | `config/game.cfg`의 `main_scene` 경로 및 장면 파일 저장 여부 확인 |
+| 내 게임 대신 다른 장면이 뜸 | `config/game.cfg`의 `main_scene` 경로 및 장면 파일 저장 여부 확인 |
 | 시작 시 `"The game could not start"` 표시 | `game/game_init.gd`가 `{"error": OK}`를 반환하는지, 콘솔의 `Game init script failed` 로그 확인 |
 | 변경한 화면 설정이 원래대로 돌아감 | 미리보기 적용 후 15초 안에 `Keep settings`(유지)를 눌러야 저장됨 |
 | 키 변경이 거부됨 | 다른 액션이나 같은 액션의 다른 슬롯에 이미 할당된 입력인지 확인(`Esc`는 캡처 취소 키) |
@@ -110,11 +114,11 @@ godot --headless --path . --script res://tools/configure.gd
 | --- | --- |
 | Godot / 내장 GDScript | **4.7.2** 고정, MIT |
 | PC 템플릿 | **0.1.0**, 자체 GDScript, [MIT](LICENSE) |
-| Godot AI (에디터 MCP 애드온) | **4.4.2** ([`hi-godot/godot-ai` `v4.4.2`](https://github.com/hi-godot/godot-ai/releases/tag/v4.4.2)), 순수 GDScript(네이티브 SDK 없음), [MIT](addons/godot_ai/LICENSE); 기본 활성화·export 제외 |
+| Godot AI (에디터 MCP 애드온) | **4.6.2** ([`hi-godot/godot-ai` `v4.6.2`](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2)), 순수 GDScript(네이티브 SDK 없음), [MIT](addons/godot_ai/LICENSE); 기본 활성화·export 제외·서버 telemetry 끔 |
 | 외부 런타임 애드온 / 네이티브 SDK | 없음 |
 | 스토어 서비스(`StoreService`) / Adapter / Mock | 저장소 내장 구현; Mock은 Debug 전용 |
 | PC export templates | 엔진과 동일한 **4.7.2**를 빌드 환경에 설치 |
-| 데모 WAV / SVG 아이콘 | 자체 제작 에셋, 외부 에셋 패키지 없음 |
+| 예제 WAV / SVG 아이콘 | 자체 제작 에셋, 외부 에셋 패키지 없음 |
 
 세부 출처와 배포 시 라이선스 고지 방법은 [의존성과 라이선스](docs/DEPENDENCIES.md)를 참고한다.
 

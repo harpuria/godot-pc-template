@@ -28,7 +28,7 @@ func _initialize() -> void:
 	var executable := str(config.get_value("app", "executable_name", ""))
 	var bundle := str(config.get_value("app", "macos_bundle", ""))
 	var version := str(config.get_value("app", "version", ""))
-	var exclude_demo := bool(config.get_value("export", "exclude_demo", false))
+	var exclude_demo := bool(config.get_value("export", "exclude_demo", true))
 	var scene_path := str(config.get_value("app", "main_scene", GAME_CONFIG.DEFAULT_MAIN_SCENE))
 	var main_scene: PackedScene
 	if not scene_path.is_empty() and ResourceLoader.exists(scene_path, "PackedScene"):
@@ -36,8 +36,8 @@ func _initialize() -> void:
 	if main_scene == null or not main_scene.can_instantiate():
 		_fail("app/main_scene must reference a loadable PackedScene: %s" % scene_path)
 		return
-	if exclude_demo and main_scene.resource_path.begins_with("res://scenes/"):
-		_fail("Set a game/main_scene before excluding the demo")
+	if exclude_demo and main_scene.resource_path.begins_with("res://examples/"):
+		_fail("Set exclude_demo=false to start from an example scene")
 		return
 	if name.is_empty() or not _safe_relative_directory(data_dir) or not _identifier(executable, false) or not _identifier(bundle, true):
 		_fail("Invalid app name, data_directory, executable_name or macos_bundle")
@@ -129,7 +129,7 @@ func _initialize() -> void:
 			include_filter = _append_filter(include_filter, str(config.get_value("export", "extra_include_filter", "")))
 			exclude_filter = _append_filter(exclude_filter, str(config.get_value("export", "extra_exclude_filter", "")))
 			if exclude_demo:
-				exclude_filter = _append_filter(exclude_filter, "scenes/main.tscn,scenes/demo.gd,scenes/transition_demo.*,assets/demo/*")
+				exclude_filter = _append_filter(exclude_filter, "examples/*")
 			if channel != "steam":
 				exclude_filter = _append_filter(exclude_filter, str(config.get_value("export", "steam_only_filter", "")))
 			presets.set_value(section, "include_filter", include_filter)

@@ -6,7 +6,7 @@
 
 - **Godot 4.7.2 Standard**(내장 GDScript, 검증 빌드: `4.7.2.stable.official.ed1daf0bf`).
 - 실행 파일 export 시 동일 버전인 **4.7.2** export templates 필요.
-- 외부 런타임 애드온, C#/.NET, Steam SDK 없이 에디터와 데모가 바로 실행된다. 기본 활성화된 **Godot AI**(`addons/godot_ai`, `v4.4.2`)로 외부 AI(MCP) 클라이언트를 연결할 때만 호스트에 [uv](https://docs.astral.sh/uv/)가 필요하다(`uv` 미설치 환경에서도 에디터·회귀 검사·export는 정상 동작).
+- 외부 런타임 애드온, C#/.NET, Steam SDK 없이 에디터와 데모가 바로 실행된다. 기본 활성화된 **Godot AI**(`addons/godot_ai`, `v4.6.2`)로 외부 AI(MCP) 클라이언트를 연결할 때만 호스트에 [uv](https://docs.astral.sh/uv/)가 필요하다(`uv` 미설치 환경에서도 에디터·회귀 검사·export는 정상 동작).
 - 터미널 명령의 `godot`는 `PATH`에 등록된 실행 파일을 뜻한다(macOS 기본 경로: `/Applications/Godot.app/Contents/MacOS/Godot`).
 
 ## 폴더 구조
@@ -24,14 +24,14 @@ ui/loading/              장면 전환 로딩 화면
 ui/theme/                프로젝트 기본 UI Theme
 ui/i18n/                 공통 UI 다국어 번역 (ui.csv: en, ko)
 game/                    게임 전용 코드·리소스 (main.tscn 첫 장면 및 game_init.gd 초기화 훅 골격)
-scenes/                  bootstrap 진입점 및 공통 기능 데모 장면
+scenes/                  bootstrap 진입점
 config/game.cfg          공개 게임 메타데이터·런타임 설정
 default_bus_layout.tres  Master / BGM / SFX / UI 오디오 버스 구성
-assets/demo/             데모용 사운드 에셋
 tools/                   설정 동기화(configure.gd), 회귀 검증(validate.sh), 라이선스 고지 생성 스크립트
 tests/                   공통 통합 테스트 및 실패 주입 픽스처
 third_party/             엔진·서드파티 라이선스 고지문
 docs/                    개발·설계·배포 가이드
+examples/demo/           공통 기능 예제 장면·음원 (게임·테스트와 무관, 지워도 됨, export 기본 제외)
 docs/template/           템플릿 적용 절차·변경 이력·검증 기록
 docs/distribution/       SteamPipe 업로드 VDF 예시
 .github/workflows/       GitHub Actions CI (Linux headless·Xvfb GUI 회귀 및 산출물 일관성 검사)

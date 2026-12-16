@@ -20,7 +20,7 @@
 2. 루트 노드 타입은 게임에 맞게(`Node2D`, `Node3D` 등) 변경해도 되며, `game/main.gd`의 두 줄(`PauseMenu` 추가, `quit_requested` 연결)만 유지한다.
 3. `config/game.cfg`에서 `main_scene="res://game/main.tscn"`으로 설정하고 **F5**로 실행한다.
 
-데모 폴더(`scenes/`)는 직접 지우지 않아도 출시 시 `[export] exclude_demo=true` 설정으로 빌드에서 제외된다.
+예제 폴더(`examples/`)는 기본 설정(`[export] exclude_demo=true`)으로 빌드에서 빠지며, 필요 없으면 폴더째 지워도 된다.
 
 ## 입력 액션 추가하기
 

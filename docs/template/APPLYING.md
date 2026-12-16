@@ -35,7 +35,7 @@ rsync -a --ignore-existing --exclude .git --exclude .godot --exclude build --exc
 | `addons/godot_ai/` | 기본 활성화된 에디터 MCP 플러그인(export 제외). 업그레이드 시 폴더를 직접 덮어쓰지 말고 에디터 **Godot AI** 독의 **Update**를 실행한 뒤 `.codex/config.toml`·`.mcp.json` 버전 정보도 함께 맞춘다 |
 | `ui/` (`menus`, `dialogs`, `settings`, `loading`, `theme`, `i18n`) | 공통 UI로 유지하되 테마(`default_theme.tres`)와 `ui/i18n/ui.csv` 문구·언어 열은 게임에 맞게 수정 가능 |
 | `scenes/bootstrap.*` | 프로젝트 시작 진입점으로 유지(게임 초기화 로직은 초기화 훅에 작성) |
-| `scenes/main.tscn`, `scenes/demo.gd`, `scenes/transition_demo.*`, `assets/demo/` | 데모 및 공통 회귀 테스트용으로 유지(출시 빌드에서는 `exclude_demo=true`로 제외) |
+| `examples/` | 공통 기능 예제. 게임과 공통 테스트가 쓰지 않으므로 지워도 된다(남겨 두면 `exclude_demo=true` 기본값으로 export에서 제외) |
 | `tests/`, `tools/validate.sh` | 프레임워크 회귀 테스트로 유지(게임 전용 테스트는 별도 작성) |
 | `game/` | 새 게임은 기본 골격(`main.tscn`, `game_init.gd`)에서 시작하고, 기존 게임은 원래 파일을 유지 |
 | `project.godot`, `export_presets.cfg`, `default_bus_layout.tres` | 기존 게임의 Autoload·입력·렌더러·테마·프리셋·오디오 버스와 수동 병합 |
@@ -53,7 +53,7 @@ rsync -a --ignore-existing --exclude .git --exclude .godot --exclude build --exc
 1. `config/game.cfg`의 `[app]` 섹션에서 게임 이름, 숫자 버전, 고정 세이브 경로(`data_directory`), 실행 파일명(`executable_name`), 고유 `macos_bundle`을 입력하고 `main_scene="res://game/main.tscn"`으로 지정한다.
 2. 세이브 스키마·마이그레이션과 게임 전용 입력 액션은 `game/game_init.gd`에 등록한다([자주 하는 작업](../HOWTO.md) 참고).
 3. 스토어 연동이 필요 없으면 `store_enabled=false`로 두고, 실제 Steam 연동 시에는 검증된 Adapter와 `mode="native"`를 설정한다([Steam 연결 안내](../STEAM.md) 참고).
-4. 출시 빌드에서는 `[export] exclude_demo=true`를 켜고, 런타임에 읽는 외부 JSON·CSV 파일은 `extra_include_filter`에 추가한다.
+4. `[export] exclude_demo=true`(기본값)를 유지하고, 런타임에 읽는 외부 JSON·CSV 파일은 `extra_include_filter`에 추가한다.
 5. 리소스 임포트 후 `configure.gd`를 실행하고, `git diff`로 게임의 커스텀 Input Map 및 서명·SDK 프리셋 옵션이 보존되었는지 확인한다.
 
 ```bash
@@ -63,7 +63,7 @@ godot --headless --path . --script res://tools/configure.gd
 
 ## 4. 출처 기록
 
-파생 게임의 `AGENTS.md` 프로젝트 정보란에 적용한 템플릿 출처를 기록한다(제외하거나 수정한 프레임워크 파일이 있다면 함께 명시).
+파생 게임의 `AGENTS.md` **Project information** 절에 적용한 템플릿 출처를 기록한다(제외하거나 수정한 프레임워크 파일이 있다면 함께 명시).
 
 ```text
 Template: godot-pc-template 0.1.0, source https://github.com/harpuria/godot-pc-template,
@@ -72,7 +72,7 @@ tag <tag or none>, commit <git rev-parse HEAD 결과>, applied <YYYY-MM-DD>.
 
 ## 5. 검증
 
-[변경 후 검증](../CODEBASE_MAP.md#변경-후-검증) 스크립트를 실행한 뒤 에디터에서 **F5**로 첫 장면 진입과 초기화 훅 동작을 확인한다. 공통 회귀 테스트는 `init_script` 통과 여부를 확인한 뒤 독립된 테스트 기준값으로 프레임워크 계약을 검증하므로, `config/game.cfg`와 `game/game_init.gd`를 게임용으로 바꾼 뒤에도 `scenes/`와 `assets/demo/`만 유지되어 있으면 그대로 통과한다(게임 고유 규칙 테스트는 별도 추가).
+[변경 후 검증](../CODEBASE_MAP.md#변경-후-검증) 스크립트를 실행한 뒤 에디터에서 **F5**로 첫 장면 진입과 초기화 훅 동작을 확인한다. 공통 회귀 테스트는 `init_script` 통과 여부를 확인한 뒤 독립된 테스트 기준값으로 프레임워크 계약을 검증하므로, `config/game.cfg`와 `game/game_init.gd`를 게임용으로 바꾸거나 `examples/`를 지워도 그대로 통과한다(게임 고유 규칙 테스트는 별도 추가).
 
 Windows·macOS 실기기 빌드, 서명·공증, 스토어 연동 결과는 파생 게임의 `docs/VALIDATION.md` 등에 직접 기록하며, 템플릿의 검증 기록으로 대체하지 않는다.
 

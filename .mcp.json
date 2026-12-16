@@ -14,7 +14,7 @@
         "--keyring-provider",
         "disabled",
         "--exclude-newer",
-        "2026-11-16T18:00:00Z",
+        "2026-12-15T14:25:37Z",
         "--exclude-newer-package",
         "godot-ai=false",
         "--python",
@@ -28,14 +28,18 @@
         "--link-mode",
         "copy",
         "--from",
-        "godot-ai==4.4.2",
+        "godot-ai==4.6.2",
         "godot-ai",
         "attach",
         "--port",
         "8000",
         "--ws-port",
-        "9500"
-      ]
+        "9500",
+        "--disable-telemetry"
+      ],
+      "env": {
+        "GODOT_AI_DISABLE_TELEMETRY": "1"
+      }
     }
   }
 }

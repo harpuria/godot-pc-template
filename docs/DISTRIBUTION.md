@@ -6,7 +6,7 @@
 
 1. **Godot 4.7.2 Standard**와 **4.7.2 PC export templates**를 설치한다(**Editor → Manage Export Templates**).
 2. `config/game.cfg`에서 게임 이름, 숫자 버전, 고정 세이브 폴더(`data_directory`), 실행 파일명, macOS 번들 ID, `main_scene="res://game/main.tscn"`을 설정한다(아이콘 교체는 [자주 하는 작업](HOWTO.md#앱-아이콘-바꾸기) 참고).
-3. 출시 빌드에서는 `[export] exclude_demo=true`로 설정하고, 게임에서 읽는 JSON·CSV 파일은 `extra_include_filter`에 추가한다(저장소에서 데모 파일을 직접 지울 필요는 없다).
+3. 예제 폴더(`examples/`)는 기본값 `[export] exclude_demo=true`로 빌드에서 빠진다. 게임에서 읽는 JSON·CSV 파일은 `extra_include_filter`에 추가한다.
 4. 아래 명령으로 프로젝트 설정과 프리셋을 갱신한다.
 
 ```bash
