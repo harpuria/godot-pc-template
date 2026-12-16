@@ -18,15 +18,15 @@
 ## Game work order
 
 1. Read the Project information section below, `docs/CODEBASE_MAP.md`, `game/README.md` and the game's design document. If the request changes rules that no design document covers, write or update one under `docs/` (for example `docs/GAME_DESIGN.md`) before coding.
-2. Build the feature under `game/` (scenes, scripts, data). Keep tunable values such as speeds, costs, timings and drop rates in data files under `game/` or in `config/game.cfg`, not as literals scattered through scripts.
+2. Build the feature under `game/` following the folder layout in `game/README.md`. Keep tunable values such as speeds, costs, timings and drop rates in data files under `game/` or in `config/game.cfg`, not as literals scattered through scripts.
 3. Register save schema changes, migrations and new input actions in `game/game_init.gd`.
-4. Add or update a test for every new or changed game rule under `tests/game/`, and keep the command that runs them in Project information.
-5. Run `tools/validate.sh` and the game tests, then update the documents listed in "Code and documentation".
+4. Add or update a test for every new or changed game rule as a `tests/game/*.gd` script that extends `GameTest`. `tools/validate.sh` runs them as the `game-tests` check.
+5. Run `tools/validate.sh`, then update the documents listed in "Code and documentation".
 
 ## Definition of done
 
 - The configured main scene starts with F5 and the requested behaviour works from there, including pause, quit and settings.
-- `tools/validate.sh` reports PASS for every check, game tests pass, and the logs show no new errors or warnings.
+- `tools/validate.sh` reports PASS for every check, including `game-tests`, and the logs show no new errors or warnings.
 - Design documents, `docs/CODEBASE_MAP.md` (when files or entry flows moved) and the dependency records (when a dependency changed) match the code.
 - The report states what was verified and what was not, such as Windows or macOS binaries, signing or store servers.
 
@@ -56,5 +56,5 @@ Derived games replace this section with their own values and keep it current.
 
 - Game: none. This repository is the template itself.
 - Design documents: none yet. List the game's design documents under `docs/` here.
-- Game tests: none yet. Record the command that runs `tests/game/` here.
-- Template: godot-pc-template 0.1.0, source https://github.com/harpuria/godot-pc-template. Derived games record `tag <tag or none>, commit <git rev-parse HEAD>, applied <YYYY-MM-DD>` as described in `docs/template/APPLYING.md`.
+- Game tests: `tests/game/*.gd`, run by `tools/validate.sh` (`game-tests` check). The template ships one example test.
+- Template: godot-pc-template 0.2.0, source https://github.com/harpuria/godot-pc-template. Derived games record `tag <tag or none>, commit <git rev-parse HEAD>, applied <YYYY-MM-DD>` as described in `docs/template/APPLYING.md`.

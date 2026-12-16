@@ -1,5 +1,5 @@
-# 공통 회귀 검사(headless + Xvfb GUI)와 configure·번역·고지 리소스 일관성을 Linux Godot으로 확인한다.
-# export·서명·Windows/macOS 실행은 검사하지 않는다(docs/DISTRIBUTION.md 참고).
+# 공통 회귀 검사(Linux headless + Xvfb GUI, macOS headless)와 configure·번역·고지 리소스 일관성을 확인한다.
+# export·서명·Windows 실행과 macOS GUI는 검사하지 않는다(docs/DISTRIBUTION.md 참고).
 name: Validate
 
 on:
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Read Godot version
         id: godot
@@ -24,7 +24,7 @@ jobs:
 
       - name: Cache Godot
         id: cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/godot
           key: godot-${{ steps.godot.outputs.version }}-linux-x86_64-verified
@@ -62,8 +62,50 @@ jobs:
 
       - name: Upload logs
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: validation-logs
+          path: build/validation_logs/
+          if-no-files-found: ignore
+
+  validate-macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read Godot version
+        id: godot
+        run: echo "version=$(tr -d '[:space:]' < .godot-version)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Godot
+        id: cache
+        uses: actions/cache@v6
+        with:
+          path: ~/godot
+          key: godot-${{ steps.godot.outputs.version }}-macos-universal-verified
+
+      - name: Download and verify Godot
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          VERSION: ${{ steps.godot.outputs.version }}
+        run: |
+          mkdir -p ~/godot /tmp/godot-dl
+          ARCHIVE="Godot_v${VERSION}-stable_macos.universal.zip"
+          BASE_URL="https://github.com/godotengine/godot-builds/releases/download/${VERSION}-stable"
+          curl -fsSL -o "/tmp/godot-dl/${ARCHIVE}" "${BASE_URL}/${ARCHIVE}"
+          curl -fsSL "${BASE_URL}/SHA512-SUMS.txt" | grep -F "  ${ARCHIVE}" > /tmp/godot-dl/godot.sha512
+          (cd /tmp/godot-dl && shasum -a 512 -c godot.sha512)
+          unzip -q "/tmp/godot-dl/${ARCHIVE}" -d ~/godot
+          rm -rf /tmp/godot-dl
+
+      - name: Regression checks (headless)
+        run: env GODOT="$HOME/godot/Godot.app/Contents/MacOS/Godot" tools/validate.sh
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: validation-logs-macos
           path: build/validation_logs/
           if-no-files-found: ignore

@@ -9,6 +9,33 @@
 | `main.tscn`, `main.gd` | 첫 장면 골격. 일시 정지 메뉴(`Esc` / 패드 `Start`)와 창 닫기 확인이 연결되어 있다. `config/game.cfg`의 `main_scene`에 지정한다 |
 | `game_init.gd` | 초기화 훅(hook). 세이브 파일을 읽기 전에 한 번 실행되며 `config/game.cfg`의 `init_script`에 기본 연결되어 있다 |
 
+## 폴더 구성
+
+게임이 커져도 같은 자리에서 찾을 수 있도록 아래 구성을 기본으로 한다.
+
+| 위치 | 내용 |
+| --- | --- |
+| `game/<기능>/` | 기능 단위 장면과 스크립트(예: `game/player/`, `game/enemies/`, `game/ui/`) |
+| `game/data/` | 속도·비용·시간·확률 같은 조정 값. `Resource`(`.tres`)를 권장하며, JSON을 쓰면 `config/game.cfg`의 `extra_include_filter`에 `game/data/*.json`을 넣고 `tools/configure.gd`를 다시 실행한다 |
+| `game/audio/`, `game/art/` | 게임 음원과 그림 |
+| `tests/game/` | 게임 규칙 테스트(아래 참고) |
+
+- 파일 이름은 `snake_case`, `class_name`은 `PascalCase`로 짓는다.
+- 조정 값은 스크립트에 흩어 쓰지 않고 `game/data/` 또는 `config/game.cfg`에 둔다.
+
+## 게임 규칙 테스트
+
+`tests/game/`의 `.gd` 파일은 `tools/validate.sh`의 `game-tests` 검사로 자동 실행된다. 각 파일은 `GameTest`를 상속하고 `run(tree)`에서 `check(조건, 실패 메시지)`를 부른다. 실행 전에 초기화 훅과 `App.initialize()`가 끝나 있고 저장 경로는 임시 폴더로 분리된다.
+
+```gdscript
+extends GameTest
+
+func run(_tree: SceneTree) -> void:
+	check(2 + 2 == 4, "예시 규칙이 맞지 않는다")
+```
+
+템플릿에는 설정된 첫 장면을 불러올 수 있는지 확인하는 `tests/game/main_scene_test.gd`가 들어 있다.
+
 ## 초기화 훅 작성 규칙
 
 세이브 스키마 버전·마이그레이션 함수, 설정창에서 바꿀 게임 입력 액션, 검증된 스토어 Adapter는 `game_init.gd`에서 등록한다.

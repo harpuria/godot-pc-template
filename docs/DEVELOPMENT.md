@@ -28,13 +28,13 @@ scenes/                  bootstrap 진입점
 config/game.cfg          공개 게임 메타데이터·런타임 설정
 default_bus_layout.tres  Master / BGM / SFX / UI 오디오 버스 구성
 tools/                   설정 동기화(configure.gd), 회귀 검증(validate.sh), 라이선스 고지 생성 스크립트
-tests/                   공통 통합 테스트 및 실패 주입 픽스처
+tests/                   공통 통합 테스트, 실패 주입 픽스처, 게임 규칙 테스트(tests/game/)
 third_party/             엔진·서드파티 라이선스 고지문
 docs/                    개발·설계·배포 가이드
 examples/demo/           공통 기능 예제 장면·음원 (게임·테스트와 무관, 지워도 됨, export 기본 제외)
 docs/template/           템플릿 적용 절차·변경 이력·검증 기록
 docs/distribution/       SteamPipe 업로드 VDF 예시
-.github/workflows/       GitHub Actions CI (Linux headless·Xvfb GUI 회귀 및 산출물 일관성 검사)
+.github/workflows/       GitHub Actions CI (Linux headless·Xvfb GUI, macOS headless 회귀 및 산출물 일관성 검사)
 build/                   로컬 빌드·검증 출력 폴더 (Git 제외)
 ```
 
@@ -86,7 +86,7 @@ godot --headless --path . --script res://tools/configure.gd
 `configure.gd` 동작 방식:
 
 - 먼저 `app/main_scene`이 인스턴스화 가능한 `PackedScene`인지 검증하고 `build/` 하위 출력 폴더를 준비한다. 잘못된 장면 경로이거나 출력 폴더 생성에 실패하면 오류 경로를 알리고 `project.godot`·프리셋을 수정하기 전에 즉시 중단한다.
-- 검증을 통과하면 앱 이름·저장 경로, 화면 크기, 기본 입력 액션(및 기존 기본 액션의 데드존), 공통 UI 번역 등록, export 프리셋 0~8번(Windows·macOS·Linux × Standalone·Itch·Steam)을 갱신한다.
+- 검증을 통과하면 앱 이름·저장 경로, 화면 크기, 기본 입력 액션(및 기존 기본 액션의 데드존), 공통 UI 번역 등록, export 프리셋 0~5번(Windows·macOS × Standalone·Itch·Steam)을 갱신한다.
 - 게임에서 추가·수정한 Input Map 바인딩, 커스텀 feature 태그, 코드 서명·아이콘 등 기존 프리셋 옵션은 그대로 보존한다. 직접 추가하는 커스텀 프리셋은 9번 이후 슬롯에 두어야 하며, 0~8번 자리에 다른 이름의 프리셋이 있으면 덮어쓰지 않고 실패 처리한다.
 
 ## 사용자 데이터 파일

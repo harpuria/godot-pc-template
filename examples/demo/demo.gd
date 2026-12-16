@@ -10,6 +10,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# 에디터에서 이 장면만 실행하면 bootstrap을 거치지 않으므로 초기화 훅과 App을 여기서 준비한다.
 	if not App.ready_for_game:
+		# 게임 기본 설정은 스토어를 끄므로, 예제 실행 중에만 Debug Mock과 예제 ID를 켠다.
+		GameConfig.config.set_value("features", "store_enabled", true)
+		GameConfig.config.set_value("services", "mode", "mock")
+		GameConfig.config.set_value("store", "achievement_ids", {"DEMO_FIRST_WIN": "DEMO_FIRST_WIN"})
+		GameConfig.config.set_value("store", "leaderboard_ids", {"DEMO_SCORE": "DEMO_SCORE"})
 		var init_path := str(GameConfig.value("app", "init_script", ""))
 		var init_error: Error = preload("res://scenes/bootstrap.gd").run_init_script(init_path)
 		if init_error != OK:

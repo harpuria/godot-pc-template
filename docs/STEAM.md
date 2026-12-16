@@ -1,6 +1,6 @@
 # 선택적 Steam 연결 안내
 
-템플릿에는 Steam 플러그인과 Steamworks SDK가 **기본 설치되어 있지 않다**. 게임 코드는 배포 채널과 무관하게 항상 `App.store`를 호출하며, 실제 Steam 업적·리더보드·오버레이는 아래 절차에 따라 검증된 `StoreAdapter`를 등록했을 때 활성화된다(미등록 시 Debug에서는 Mock, Release에서는 `available = false`로 동작).
+템플릿에는 Steam 플러그인과 Steamworks SDK가 **기본 설치되어 있지 않다**. 게임 코드는 배포 채널과 무관하게 항상 `App.store`를 호출하며, 실제 Steam 업적·리더보드·오버레이는 아래 절차에 따라 검증된 `StoreAdapter`를 등록했을 때 활성화된다(`store_enabled=false` 기본값에서는 스토어를 초기화하지 않고, Debug의 `mode="mock"`에서는 Mock, 그 외에는 `available = false`로 동작).
 
 ## `App.store` API 요약
 
@@ -37,7 +37,7 @@ timeout_seconds=15.0
 
 ## 실제 Steam Adapter 연결 절차
 
-1. **플러그인·SDK 선정**: Godot **4.7.2 Standard** 및 배포 대상(Windows `x86_64`, macOS `universal`, Linux `x86_64`)을 지원하는 플러그인(예: GodotSteam)의 정확한 릴리스 버전, 라이선스, Steamworks SDK 버전을 확인한다([미포함 도구 및 SDK](DEPENDENCIES.md#미포함-도구-및-sdk-deferred) 참고).
+1. **플러그인·SDK 선정**: Godot **4.7.2 Standard** 및 배포 대상(Windows `x86_64`, macOS `universal`, Linux preset을 추가했다면 Linux `x86_64`)을 지원하는 플러그인(예: GodotSteam)의 정확한 릴리스 버전, 라이선스, Steamworks SDK 버전을 확인한다([미포함 도구 및 SDK](DEPENDENCIES.md#미포함-도구-및-sdk-deferred) 참고).
 2. **문서 기록**: `docs/DEPENDENCIES.md`와 `README.md`의 BOM 표에 채택한 버전·출처·라이선스·호환성 검증 결과를 기록한다.
 3. **Adapter 구현**: `StoreAdapter`를 상속한 `game/platform/steam_adapter.gd`를 작성해 `initialize()`, `capabilities()`, `poll()`, `execute()`, `shutdown()`을 구현한다(여러 프로젝트에서 재사용할 검증된 구현이라면 `services/store/`로 승격 가능).
 4. **초기화 훅 등록**: `game/game_init.gd`에서 Steam 채널일 때만 Adapter를 등록한다.

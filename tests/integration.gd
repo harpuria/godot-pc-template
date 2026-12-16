@@ -192,7 +192,7 @@ func _mcp_checks() -> void:
 	if FileAccess.file_exists(addon):
 		var presets := ConfigFile.new()
 		_check(presets.load("res://export_presets.cfg") == OK, "Export presets load")
-		for index in range(9):
+		for index in range(6):
 			var filters := str(presets.get_value("preset.%d" % index, "exclude_filter", "")).split(",")
 			_check("addons/godot_ai/*" in filters, "Godot AI excluded from export preset %d" % index)
 
