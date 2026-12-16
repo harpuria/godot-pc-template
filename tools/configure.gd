@@ -155,6 +155,10 @@ func _initialize() -> void:
 				presets.set_value(options, "application/version", version)
 				_set_default(presets, options, "codesign/codesign", 1)
 				_set_default(presets, options, "notarization/notarization", 0)
+				if channel == "steam":
+					# GodotSteam·Steam 동적 라이브러리와 오버레이 주입을 허용한다(docs/STEAM.md). 직접 바꾼 값은 유지한다.
+					_set_default(presets, options, "codesign/entitlements/disable_library_validation", true)
+					_set_default(presets, options, "codesign/entitlements/allow_dyld_environment_variables", true)
 			var output_dir := "res://" + path.get_base_dir()
 			var directory_error := DirAccess.make_dir_recursive_absolute(output_dir)
 			if directory_error != OK:

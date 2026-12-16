@@ -7,6 +7,8 @@ export_credentials.cfg
 export.cfg
 config/*.local.cfg
 steam_appid.txt
+# GodotSteam은 tools/install_godotsteam.sh로 설치한다(Steam 재배포 파일을 저장소에 넣지 않음, docs/STEAM.md)
+addons/godotsteam/
 *.p12
 *.pfx
 *.p8

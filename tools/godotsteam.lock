@@ -1,0 +1,6 @@
+# GodotSteam GDExtension 고정 정보. tools/install_godotsteam.sh가 읽는다.
+# 버전을 바꿀 때는 version·url을 함께 바꾸고 sha256을 비운 뒤 `tools/install_godotsteam.sh --pin`으로 다시 기록한다.
+# 출처: https://codeberg.org/godotsteam/godotsteam/releases/tag/v4.24-gde (GodotSteam 4.24, Steamworks SDK 1.65, Godot 4.4 이상, MIT)
+version=4.24
+url=https://codeberg.org/godotsteam/godotsteam/releases/download/v4.24-gde/godotsteam-4.24-gdextension-plugin-4.4.zip
+sha256=

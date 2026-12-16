@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 프로젝트 import, 첫 장면 진입, 저장·초기화 실패 복구, 통합 회귀와 게임 규칙 테스트를 검사한다.
+# 프로젝트 import, 첫 장면 진입, 저장·초기화 실패 복구, 통합 회귀, Steam Adapter 대역 검사와 게임 규칙 테스트를 검사한다.
 # 사용법: tools/validate.sh [--gui]            (PATH의 godot 사용)
 #         GODOT=/path/to/Godot tools/validate.sh [--gui]
 # 로그는 build/validation_logs/에 남는다. Godot은 스크립트 오류 뒤에도 exit 0일 수 있어 로그도 검사한다.
@@ -54,7 +54,7 @@ run_check() {
 	[ -z "$unexpected" ] || problems="$problems unexpected errors;"
 	if [ -z "$problems" ]; then
 		local summary
-		summary="$({ grep -oE 'INTEGRATION: .*|GAME_TESTS: .*|BOOTSTRAP: .*|BOOTSTRAP_FAILURE: .*|MIGRATION_FAILURE: .*' "$log" || true; } | head -n 1)"
+		summary="$({ grep -oE 'INTEGRATION: .*|GAME_TESTS: .*|STEAM_ADAPTER: [0-9].*|BOOTSTRAP: .*|BOOTSTRAP_FAILURE: .*|MIGRATION_FAILURE: .*' "$log" || true; } | head -n 1)"
 		echo "PASS $name $summary"
 	else
 		failures=$((failures + 1))
@@ -78,6 +78,8 @@ check integration-disabled "checks, 0 failures" "" --scene res://tests/integrati
 check integration-native "checks, 0 failures" "" --scene res://tests/integration.tscn -- --native
 # 게임 규칙 테스트(tests/game/*.gd, GameTest 상속)는 게임 설정과 초기화 훅으로 실행한다.
 check game-tests "checks, 0 failures" "" --scene res://tests/game_tests.tscn
+# GodotSteam 없이 Steam Adapter의 등록 조건과 콜백 연결을 대역으로 검사한다(실제 Steam은 검사하지 않음).
+check steam-adapter "checks, 0 failures" "" --scene res://tests/steam_adapter.tscn
 # 실패 주입 검사는 의도한 init 실패 로그만 허용한다.
 check bootstrap-failure "entry_blocked=true message_shown=true" "Game init script failed" \
 	--scene res://tests/bootstrap_failure.tscn

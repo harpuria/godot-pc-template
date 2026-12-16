@@ -8,7 +8,7 @@ Game (game/)
   │                InputManager, SceneManager, App
   ├─ 재사용 UI: PauseMenu, SettingsPanel, App.dialogs (QuitDialogs)
   └─ App.store (StoreService)
-       └─ StoreAdapter / Debug Mock / 게임이 등록한 선택적 SDK Adapter
+       └─ StoreAdapter / Debug Mock / SteamStoreAdapter(설정으로 켤 때) / 게임이 등록한 SDK Adapter
             └─ Steam 등 외부 Plugin / Native SDK
 ```
 
@@ -85,4 +85,4 @@ Autoload 생성 순서는 [CODEBASE_MAP](CODEBASE_MAP.md)의 실행 흐름을 �
 
 `StoreService`는 논리 업적·리더보드 ID를 플랫폼 ID로 매핑한 뒤 유한 대기열(`MAX_QUEUE_SIZE`)에 넣어 순차 처리한다(초과 시 `ERR_BUSY`). 메서드 반환값 `OK`는 대기열 등록 성공을 뜻하며, 최종 결과는 `request_id`로 매칭된 비동기 시그널(`request_succeeded` / `request_failed`)로 전달된다. 타임아웃 이후 뒤늦게 도착하거나 중복된 콜백은 폐기되어 후속 요청 결과에 영향을 주지 않는다.
 
-Mock Adapter는 현재 세션 메모리에서만 동작하며 결과에 `mock=true`를 표시한다. 실제 스토어 Adapter는 SDK 초기화·유저 스탯 준비·점수 업로드 정책·콜백 폴링·정상 종료를 플랫폼 규약에 맞게 구현해야 한다(Steam Cloud·DLC·DRM·멀티플레이 매치메이킹은 기본 API 범위 밖이며 세부 절차는 [Steam 연결 안내](STEAM.md) 참고).
+Mock Adapter는 현재 세션 메모리에서만 동작하며 결과에 `mock=true`를 표시한다. 실제 스토어 Adapter(내장 `SteamStoreAdapter` 포함)는 SDK 초기화·유저 스탯 준비·점수 업로드 정책·콜백 폴링·정상 종료를 플랫폼 규약에 맞게 구현해야 한다(Steam Cloud·DLC·DRM·멀티플레이 매치메이킹은 기본 API 범위 밖이며 세부 절차는 [Steam 연결 안내](STEAM.md) 참고).

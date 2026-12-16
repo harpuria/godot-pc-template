@@ -93,7 +93,7 @@ godot --headless --path . --script res://tools/configure.gd
 - Linux·Steam Deck 빌드가 필요하면 [배포 안내](docs/DISTRIBUTION.md#linux--steam-deck-선택)에 따라 preset을 직접 추가한다.
 - 처음 export하기 전에 [3단계의 `configure.gd`](#3-내-게임-시작하기)를 한 번 실행해 `build/` 출력 폴더를 생성해야 한다.
 
-**Steam SDK는 기본 포함되어 있지 않다.** 업적·리더보드·오버레이 연동은 [Steam 안내](docs/STEAM.md)를 참고하며, SDK 없이 빌드한 Release도 로컬 게임으로 정상 동작한다. macOS 프리셋은 로컬 테스트용 ad-hoc 서명 상태이므로 공개 배포 전 서명·공증은 [배포 안내](docs/DISTRIBUTION.md)를 따른다.
+**Steam 연동은 기본으로 꺼져 있다.** GodotSteam용 Adapter가 들어 있고, 플러그인은 `tools/install_godotsteam.sh`로 설치한 뒤 설정을 바꿔 켠다([Steam 켜기](docs/STEAM.md#steam-켜기)). 플러그인 없이 빌드한 Release도 로컬 게임으로 정상 동작한다. macOS 프리셋은 로컬 테스트용 ad-hoc 서명 상태이므로 공개 배포 전 서명·공증은 [배포 안내](docs/DISTRIBUTION.md)를 따른다.
 
 ## 문제 해결
 
@@ -104,7 +104,7 @@ godot --headless --path . --script res://tools/configure.gd
 | 변경한 화면 설정이 원래대로 돌아감 | 미리보기 적용 후 15초 안에 `Keep settings`(유지)를 눌러야 저장됨 |
 | 키 변경이 거부됨 | 다른 액션이나 같은 액션의 다른 슬롯에 이미 할당된 입력인지 확인(`Esc`는 캡처 취소 키) |
 | 창 전환 후 게임이 멈춰 있음 | 창으로 돌아오면 포커스 일시 정지는 자동 해제되며, 메뉴 일시 정지는 `Esc`/패드 `Start`로 닫음 |
-| Steam 기능이 `Unavailable`로 표시됨 | SDK 미연결 Release 빌드에서는 정상 동작([Steam 안내](docs/STEAM.md) 참고) |
+| Steam 기능이 `Unavailable`로 표시됨 | 플러그인 미설치·Steam 클라이언트 미실행·`store_enabled`/`mode` 설정 확인. 미연결 Release에서는 정상 동작([Steam 안내](docs/STEAM.md) 참고) |
 | 저장 실패 또는 쓰기 차단 발생 | 손상되었거나 상위 버전인 기존 세이브 원본 보호 상태([저장 계약](docs/ARCHITECTURE.md#저장-데이터와-설정) 참고) |
 | export 시 `"export path doesn't exist"` 오류 | `configure.gd`를 실행해 `build/` 하위 출력 폴더 생성 |
 | 실행 파일 export 실패 | **4.7.2** export templates 설치 여부 및 [배포 안내](docs/DISTRIBUTION.md) 확인 |
@@ -116,8 +116,8 @@ godot --headless --path . --script res://tools/configure.gd
 | Godot / 내장 GDScript | **4.7.2** 고정, MIT |
 | PC 템플릿 | **0.2.0**, 자체 GDScript, [MIT](LICENSE) |
 | Godot AI (에디터 MCP 애드온) | **4.6.2** ([`hi-godot/godot-ai` `v4.6.2`](https://github.com/hi-godot/godot-ai/releases/tag/v4.6.2)), 순수 GDScript(네이티브 SDK 없음), [MIT](addons/godot_ai/LICENSE); 기본 활성화·export 제외·서버 telemetry 끔 |
-| 외부 런타임 애드온 / 네이티브 SDK | 없음 |
-| 스토어 서비스(`StoreService`) / Adapter / Mock | 저장소 내장 구현; Mock은 Debug 전용 |
+| 외부 런타임 애드온 / 네이티브 SDK | 없음. GodotSteam **4.24**(Steamworks SDK 1.65, MIT)는 선택 설치이며 저장소에 넣지 않음([Steam 켜기](docs/STEAM.md#steam-켜기)) |
+| 스토어 서비스(`StoreService`) / Steam Adapter / Mock | 저장소 내장 구현; Steam Adapter는 설정으로 켤 때만 등록, Mock은 Debug 전용 |
 | PC export templates | 엔진과 동일한 **4.7.2**를 빌드 환경에 설치 |
 | 예제 WAV / SVG 아이콘 | 자체 제작 에셋, 외부 에셋 패키지 없음 |
 

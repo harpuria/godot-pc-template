@@ -15,5 +15,11 @@ func before_app_initialize() -> Dictionary:
 	# if error != OK:
 	# 	return {"error": error}
 
+	# Steam 채널 + [features] store_enabled=true + [services] mode="native"일 때만 GodotSteam Adapter를 등록한다.
+	# 조건이 맞지 않으면 아무것도 하지 않는다. 플러그인이 없거나 Steam이 꺼져 있으면 게임은 스토어 없이 실행된다(docs/STEAM.md).
+	var store_error := SteamStoreAdapter.register_if_configured()
+	if store_error != OK:
+		return {"error": store_error}
+
 	# 실패하면 {"error": ERR_...}를 반환한다. 게임 진입이 차단되고 화면에 오류가 표시된다.
 	return {"error": OK}
