@@ -38,6 +38,7 @@
 - 예제 분리: 공통 기능 예제를 `scenes/main.tscn`·`scenes/demo.gd`·`scenes/transition_demo.*`·`assets/demo/`에서 `examples/demo/`로 옮겼다. 기본 `main_scene`은 `res://game/main.tscn`이고 `exclude_demo` 기본값은 `true`(`examples/*` 제외)다. 예제는 에디터에서 장면만 실행해도 초기화 훅과 `App.initialize()`를 거친다.
 - 공통 회귀 검사: `tests/integration.gd`가 예제 대신 `tests/fixtures/scene_a.tscn`·`scene_b.tscn`과 코드로 만든 무음 PCM 스트림을 쓴다. 예제 스크롤 컨테이너 `follow_focus` 검사는 빠졌고(PauseMenu 검사는 유지), `--capture` 이미지 이름은 `scene.png`다.
 - AI 작업 기준: `AGENTS.md`에 게임 작업 순서, 완료 기준, Project information 절을 추가했다.
+- 문서 정리: 0.1.0 구현 기록 `docs/template/IMPLEMENTATION_PLAN.md`를 지우고 README 링크를 뺐다. 설계 결정은 `docs/ARCHITECTURE.md`·`docs/DEPENDENCIES.md`, 이력은 이 문서와 Git 기록에 남는다.
 
 기존 게임 적용:
 

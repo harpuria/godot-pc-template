@@ -134,5 +134,5 @@ godot --headless --path . --script res://tools/configure.gd
 
 템플릿 관리 및 기록:
 
-- [템플릿 적용 절차](docs/template/APPLYING.md) · [변경 기록](docs/template/CHANGELOG.md) · [검증 기록](docs/template/VALIDATION.md) · [구현 기록](docs/template/IMPLEMENTATION_PLAN.md)
+- [템플릿 적용 절차](docs/template/APPLYING.md) · [변경 기록](docs/template/CHANGELOG.md) · [검증 기록](docs/template/VALIDATION.md)
 - [코드 안내서](docs/CODEBASE_MAP.md) · [AI 작업 규칙](AGENTS.md)
