@@ -18,6 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Documentation links and versions
+        run: python3 tools/check_docs.py
+
       - name: Read Godot version
         id: godot
         run: echo "version=$(tr -d '[:space:]' < .godot-version)" >> "$GITHUB_OUTPUT"

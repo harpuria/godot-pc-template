@@ -27,11 +27,12 @@ game/                    게임 전용 코드·리소스 (main.tscn 첫 장면 �
 scenes/                  bootstrap 진입점
 config/game.cfg          공개 게임 메타데이터·런타임 설정
 default_bus_layout.tres  Master / BGM / SFX / UI 오디오 버스 구성
-tools/                   설정 동기화(configure.gd), 회귀 검증(validate.sh), 라이선스 고지 생성 스크립트
+tools/                   설정 동기화(configure.gd), 회귀 검증(validate.sh), 라이선스 고지 생성, 문서 링크·버전 표기 검사(check_docs.py)
 tests/                   공통 통합 테스트, 실패 주입 픽스처, 게임 규칙 테스트(tests/game/)
 third_party/             엔진·서드파티 라이선스 고지문
 docs/                    개발·설계·배포 가이드
 examples/demo/           공통 기능 예제 장면·음원 (게임·테스트와 무관, 지워도 됨, export 기본 제외)
+docs/game/               게임 기획·결정·검증 기록 양식 (파생 게임이 채움)
 docs/template/           템플릿 적용 절차·변경 이력·검증 기록
 docs/distribution/       SteamPipe 업로드 VDF 예시
 .github/workflows/       GitHub Actions CI (Linux headless·Xvfb GUI, macOS headless 회귀 및 산출물 일관성 검사)

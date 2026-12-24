@@ -53,7 +53,7 @@ Template Version: 0.2.0
 
 ## 3. 내 게임 시작하기
 
-1. [템플릿 적용 절차](docs/template/APPLYING.md)에 따라 새 게임 저장소를 생성한다.
+1. [템플릿 적용 절차](docs/template/APPLYING.md)에 따라 새 게임 저장소를 생성하고, [게임 문서](docs/game/README.md)에 기획과 템플릿 출처를 적는다.
 2. [`config/game.cfg`](config/game.cfg)의 `[app]` 항목을 게임 정보에 맞게 수정한다(첫 장면은 기본으로 골격인 `game/main.tscn`을 가리킨다).
 
 ```ini
@@ -102,6 +102,7 @@ godot --headless --path . --script res://tools/configure.gd
 ```bash
 tools/validate.sh         # headless 회귀 검사와 게임 규칙 테스트
 tools/validate.sh --gui   # 창 환경에서 화면 검사까지 추가 실행
+python3 tools/check_docs.py   # 문서 링크·버전 표기 검사
 ```
 
 `godot`이 `PATH`에 없으면 `GODOT=/path/to/Godot tools/validate.sh`로 실행 파일을 지정한다. 이 검사는 Windows·macOS 실행 파일, 서명, 스토어 서버 검증을 대신하지 않는다.
@@ -144,6 +145,7 @@ tools/validate.sh --gui   # 창 환경에서 화면 검사까지 추가 실행
 | --- | --- |
 | [개발 안내](docs/DEVELOPMENT.md) | 요구 환경, 폴더 구조, 용어, Godot MCP, `config/game.cfg` 설정 표 |
 | [자주 하는 작업](docs/HOWTO.md) | 입력 액션, 일시 정지·종료, 세이브 마이그레이션, 번역, 아이콘 교체 |
+| [게임 문서](docs/game/README.md) | 파생 게임의 기획·출처·결정·검증 기록(게임 작업 전 작성) |
 | [게임 폴더 안내](game/README.md) | `game/` 폴더 구성, 게임 규칙 테스트, 초기화 훅 |
 
 **플랫폼·배포**

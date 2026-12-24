@@ -92,7 +92,7 @@ GodotSteam이 Project Settings에 추가하는 **Steam > Initialization**(시작
 
 ### 실기기 점검
 
-테스트 계정으로 Windows·macOS의 Debug·Release 빌드를 Steam에서 실행해 초기화, 업적·리더보드 콜백, 오프라인 실행, 오버레이 일시 정지, 정상 종료를 확인한다. 결과는 게임의 `docs/VALIDATION.md`에 기록한다.
+테스트 계정으로 Windows·macOS의 Debug·Release 빌드를 Steam에서 실행해 초기화, 업적·리더보드 콜백, 오프라인 실행, 오버레이 일시 정지, 정상 종료를 확인한다. 결과는 [게임 문서](game/README.md)에 기록한다.
 
 ### 다른 플러그인으로 바꿀 때
 

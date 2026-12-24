@@ -7,7 +7,7 @@
 
 ## Boundaries
 
-- Put game scenes, rules, assets, save schemas and game documents under `game/` and `docs/` respectively. `docs/template/` records template history and procedures.
+- Put game scenes, rules, assets and save schemas under `game/`, and game documents under `docs/game/`. `docs/template/` records template history and procedures.
 - `examples/` holds the optional feature demo. Game code and tests must not reference it; it can be deleted and is excluded from export by default (`[export] exclude_demo=true`).
 - Use SaveManager for progress, Settings for preferences, InputManager for rebinding (register game actions with `register_action`), WindowManager for display changes, AudioManager for sound and SceneManager for scene transitions.
 - Reuse `PauseMenu` (`ui/menus/`), `App.dialogs` (`ui/dialogs/`) and `SettingsPanel` (`ui/settings/`) before writing new pause, quit or settings UI.
@@ -17,7 +17,7 @@
 
 ## Game work order
 
-1. Read the Project information section below, `docs/CODEBASE_MAP.md`, `game/README.md` and the game's design document. If the request changes rules that no design document covers, write or update one under `docs/` (for example `docs/GAME_DESIGN.md`) before coding.
+1. Read the Project information section below, `docs/CODEBASE_MAP.md`, `game/README.md` and the game document `docs/game/README.md`. If it is empty or the request changes rules it does not cover, fill in or update it before coding.
 2. Build the feature under `game/` following the folder layout in `game/README.md`. Keep tunable values such as speeds, costs, timings and drop rates in data files under `game/` or in `config/game.cfg`, not as literals scattered through scripts.
 3. Register save schema changes, migrations and new input actions in `game/game_init.gd`.
 4. Add or update a test for every new or changed game rule as a `tests/game/*.gd` script that extends `GameTest`. `tools/validate.sh` runs them as the `game-tests` check.
@@ -27,7 +27,7 @@
 
 - The configured main scene starts with F5 and the requested behaviour works from there, including pause, quit and settings.
 - `tools/validate.sh` reports PASS for every check, including `game-tests`, and the logs show no new errors or warnings.
-- Design documents, `docs/CODEBASE_MAP.md` (when files or entry flows moved) and the dependency records (when a dependency changed) match the code.
+- `docs/game/README.md`, `docs/CODEBASE_MAP.md` (when files or entry flows moved) and the dependency records (when a dependency changed) match the code.
 - The report states what was verified and what was not, such as Windows or macOS binaries, signing or store servers.
 
 ## Dependencies and validation
@@ -37,8 +37,8 @@
 - Keep unverified SDKs deferred behind the adapter contract. Mock success is allowed only in Debug, including directly instantiated mocks.
 - Read `docs/STEAM.md` before SDK/Cloud integration and `docs/DISTRIBUTION.md` before export, signing, packaging or upload changes.
 - To turn on Steam for a game: run `tools/install_godotsteam.sh` (never commit `addons/godotsteam/`; if `tools/godotsteam.lock` has no `sha256`, stop and ask the user to run `--pin` on a trusted machine rather than pinning it yourself), import once, set `[features] store_enabled=true`, `[services] mode="native"`, the `[store]` ID maps and `[steam] app_id` in `config/game.cfg`, keep the `SteamStoreAdapter.register_if_configured()` call in `game/game_init.gd`, run `configure.gd` and `tools/validate.sh`. Report that real Steam init, callbacks and macOS signing still need a run on the user's machine with the Steam client.
-- Run `tools/validate.sh` (set `GODOT` if needed) after changes; `docs/CODEBASE_MAP.md` explains each check. Inspect the summary and logs; Godot can exit 0 after script parse errors. CI runs the same script.
-- Record actual template verification and limits in `docs/template/VALIDATION.md`; derived games record their own results. Editor or Linux headless tests do not establish Windows/macOS binary or store-server support.
+- Run `tools/validate.sh` (set `GODOT` if needed) after changes; `docs/CODEBASE_MAP.md` explains each check. After documentation changes, run `python3 tools/check_docs.py`. Inspect the summary and logs; Godot can exit 0 after script parse errors. CI runs the same script.
+- Record actual template verification and limits in `docs/template/VALIDATION.md`; derived games record their own results in `docs/game/README.md`. Editor or Linux headless tests do not establish Windows/macOS binary or store-server support.
 - Keep signing material, credentials and account tokens outside Git. Local identifiers and `steam_appid.txt` are excluded from export.
 
 ## Code and documentation
@@ -56,6 +56,6 @@
 Derived games replace this section with their own values and keep it current.
 
 - Game: none. This repository is the template itself.
-- Design documents: none yet. List the game's design documents under `docs/` here.
+- Game document: `docs/game/README.md` (overview, template source, decisions, validation and release records).
 - Game tests: `tests/game/*.gd`, run by `tools/validate.sh` (`game-tests` check). The template ships one example test.
-- Template: godot-pc-template 0.2.0, source https://github.com/harpuria/godot-pc-template. Derived games record `tag <tag or none>, commit <git rev-parse HEAD>, applied <YYYY-MM-DD>` as described in `docs/template/APPLYING.md`.
+- Template source: recorded in the 출처 table of `docs/game/README.md`, as described in `docs/template/APPLYING.md`.

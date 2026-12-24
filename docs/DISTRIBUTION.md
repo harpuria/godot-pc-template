@@ -107,10 +107,31 @@ Steam Deck 호환성 등급(Verified)을 목표로 할 때 게임에서 추가�
 
 비공개 베타 브랜치에서 설치·업데이트·클라우드·오프라인 실행을 먼저 검증한 뒤 공개 브랜치로 전환한다([SteamPipe 공식 문서](https://partner.steamgames.com/doc/sdk/uploading)).
 
-## 출시 전 최종 체크리스트
+## 출시 점검표
 
-- 각 대상 OS에서 Debug와 Release 빌드를 직접 실행하고, Release 빌드에서 Mock이 비활성화되는지 확인한다.
-- Windows(`.exe` + `.pck` + 네이티브 DLL), macOS(`.app` 권한·서명·공증·Universal 실행), Linux preset을 추가했다면 Linux(실행 권한·Steam Deck 구동)를 점검한다.
-- 신규 유저 상태와 기존 세이브 파일 마이그레이션, 저장 실패 시 대화상자 동작을 확인한다.
-- 패키지 안에 `config/game.cfg`, 게임 데이터, `third_party/*.txt` 라이선스 고지는 포함되고 `addons/godot_ai`, `tests`, `tools`, 문서, 로컬 비밀 파일은 제외되었는지 확인한다.
-- 모든 프리셋은 `all_resources` 모드를 쓰므로 불필요한 작업용 에셋은 `extra_exclude_filter`로 걸러내고, Steam 전용 플러그인은 `steam_only_filter`(기본 `addons/godotsteam/*`)로 타 채널 빌드에서 제외한다.
+### 공통 점검
+
+- [ ] `config/game.cfg`의 게임 이름, 버전, `data_directory`, `executable_name`, `macos_bundle`이 게임 값이고 `com.example.*`가 없다.
+- [ ] 아이콘을 게임 리소스로 교체했다([앱 아이콘 바꾸기](HOWTO.md#앱-아이콘-바꾸기)).
+- [ ] 각 대상 OS에서 Debug와 Release 빌드를 직접 실행했고, Release 빌드에서 Mock이 비활성화된다.
+- [ ] 신규 유저 상태와 기존 세이브 파일 마이그레이션, 저장 실패 시 대화상자 동작을 확인했다.
+- [ ] 패키지 안에 `config/game.cfg`, 게임 데이터, `third_party/*.txt` 라이선스 고지는 포함되고 `addons/godot_ai`, `tests`, `tools`, 문서, 로컬 비밀 파일은 제외되었다.
+- [ ] 불필요한 작업용 에셋을 `extra_exclude_filter`로 걸러냈다(모든 프리셋이 `all_resources` 모드를 쓴다).
+
+### 플랫폼·스토어별 점검
+
+- [ ] **Windows:** `.exe` + `.pck` + 네이티브 DLL을 폴더째 배포하고, 서명 여부와 SmartScreen 안내를 정했다.
+- [ ] **macOS:** `.app` 권한, 서명·공증, Universal 실행을 확인했다.
+- [ ] **Linux(preset을 추가한 경우):** 실행 권한과 Steam Deck 구동을 확인했다.
+- [ ] **itch.io:** 앱 설치와 웹 브라우저 다운로드를 각각 확인했다.
+- [ ] **Steam:** 비공개 베타 브랜치에서 설치·업데이트·클라우드·오프라인 실행을 확인했다. GodotSteam을 켰다면 [실기기 점검](STEAM.md#실기기-점검)도 마쳤다.
+- [ ] **Steam 외 채널:** Steam 전용 플러그인이 `steam_only_filter`(기본 `addons/godotsteam/*`)로 빠졌다.
+
+### 기록할 것
+
+[게임 문서](game/README.md)의 "검증·출시 기록"에 아래 내용을 남긴다.
+
+- [ ] 날짜, 게임 버전과 commit, 사용한 엔진·도구 버전
+- [ ] 직접 확인한 OS·기기와 결과
+- [ ] 확인하지 못한 항목과 이유
+- [ ] 서명·공증·업로드한 채널

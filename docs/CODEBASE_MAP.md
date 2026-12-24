@@ -26,6 +26,7 @@ project.godot
 | 작업 | 먼저 읽을 문서 / 코드 |
 | --- | --- |
 | 새 게임에 적용 / 템플릿 업데이트 | `docs/template/APPLYING.md`, `docs/template/CHANGELOG.md` |
+| 게임 기획·출처·검증 기록 | `docs/game/README.md` |
 | 게임 장면·규칙·데이터 | `game/README.md`, `docs/HOWTO.md`, `game/`; 연결은 `config/game.cfg` |
 | 초기화·hook·서비스 선택 | `docs/ARCHITECTURE.md`, `scenes/bootstrap.gd`, `autoload/app.gd` |
 | 저장 schema·migration | `game/game_init.gd`, `autoload/save_manager.gd` |
@@ -43,6 +44,7 @@ project.godot
 | export preset·서명·패키징·업로드 | `docs/DISTRIBUTION.md`, `export_presets.cfg`, `docs/distribution/` |
 | 에디터 MCP 연결·교체 | [연결·교체 안내](DEVELOPMENT.md#godot-mcp), `.codex/config.toml`, `.mcp.json`, `project.godot`의 `editor_plugins/enabled` |
 | 회귀 검사·CI | `tools/validate.sh`, `.github/workflows/validate.yml`, `tests/` |
+| 문서 링크·버전 표기 검사 | `tools/check_docs.py` |
 | 게임 규칙 테스트 | `tests/game/*.gd`(`GameTest` 상속), 실행기 `tests/game_tests.gd` |
 | 동작 예제 / 공통 회귀 | `examples/demo/demo.gd`(에디터에서 장면만 실행), `game/main.gd`, `tests/integration.gd`(`tests/fixtures/` 장면과 코드로 만든 음원 사용) |
 | 설정된 첫 장면 진입 | `tests/bootstrap_smoke.gd`가 프로젝트 기본 진입점에서 App 초기화와 실제 전환된 장면을 확인 |
@@ -86,6 +88,8 @@ GODOT=/path/to/Godot tools/validate.sh    # 예: macOS /Applications/Godot.app/C
 모든 검사는 exit 0이어야 하고 로그에 `SCRIPT ERROR`·`Parse Error`·`ERROR:`·객체 누수가 없어야 한다(Godot은 스크립트 오류 뒤에도 exit 0일 수 있다). 예외는 실패 주입 검사의 `Game init script failed`와 `deliberate_init_failure`, 저장 변환의 `deliberate_migration_failure`, 장면으로 지정한 Theme의 `Cannot open main scene` 오류뿐이다. 로그는 `build/validation_logs/`에 남는다.
 
 설정 도구·번역·라이선스 고지를 바꿨다면 `configure.gd`와 `write_engine_notices.gd`, CSV import 후 `project.godot`·`export_presets.cfg`·`ui/i18n/`·`third_party/`가 달라지지 않는지(`git diff`) 확인한다. CI도 이 검사를 한다.
+
+문서를 고쳤다면 `python3 tools/check_docs.py`로 상대 링크와 README의 엔진·템플릿 버전 표기를 확인한다(Python 표준 라이브러리만 사용, CI에서도 실행).
 
 GUI 스크린샷까지 남기려면 `godot --path . --scene res://tests/integration.tscn -- --capture`로 실행한다. 캡처 경로는 로그에 출력된다. 검사는 고유 `/tmp` 저장 경로를 쓰고 캡처 모드가 아니면 정리한다.
 
