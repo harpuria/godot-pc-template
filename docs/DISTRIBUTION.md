@@ -96,7 +96,7 @@ butler push build/macos/itch/pc-template.zip user/game:mac --userversion 0.1.0
 
 `Steam` 프리셋으로 빌드하고 Steamworks에서 OS별 Depot과 Launch Option을 설정한다. Steam 스토어를 통한 배포 자체는 SDK 없이도 가능하며, 업적·리더보드·오버레이 연동이 필요할 때만 [Steam 켜기](STEAM.md#steam-켜기)에 따라 GodotSteam을 설치하고 내장 Adapter를 켠다. 이때 `macOS Steam` preset에는 Steam 라이브러리용 entitlement가 들어가며, Developer ID 서명은 Xcode codesign으로 한다([macOS 서명](STEAM.md#macos-서명)).
 
-SteamPipe 업로드용 VDF 예시는 [docs/distribution/README.md](distribution/README.md)에 있다(macOS는 ZIP이 아니라 압축을 푼 `.app` 번들을 Depot 폴더에 배치해야 함).
+SteamPipe 업로드용 VDF 예시는 [SteamPipe 업로드 예시](distribution/README.md)에 있다(macOS는 ZIP이 아니라 압축을 푼 `.app` 번들을 Depot 폴더에 배치해야 함).
 
 Steam Deck 호환성 등급(Verified)을 목표로 할 때 게임에서 추가로 챙길 항목(템플릿은 1280×800 화면 확장, 패드 UI 탐색, 일시 정지·종료 흐름까지 기본 제공):
 

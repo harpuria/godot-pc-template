@@ -31,7 +31,7 @@ rsync -a --ignore-existing --exclude .git --exclude .godot --exclude build --exc
 | 파일 / 경로 | 병합 및 유지 기준 |
 | --- | --- |
 | `autoload/`, `core/`, `services/`, `tools/` | 공통 프레임워크로 그대로 유지 |
-| `.codex/config.toml`, `.mcp.json` | 새 게임은 프로젝트 단위 Godot AI 연결을 그대로 사용한다. 기존 게임은 쓰던 MCP 설정을 보존하고 필요한 항목만 병합한다([연결 및 교체](../../README.md#ai-클라이언트-연결-및-교체) 참고) |
+| `.codex/config.toml`, `.mcp.json` | 새 게임은 프로젝트 단위 Godot AI 연결을 그대로 사용한다. 기존 게임은 쓰던 MCP 설정을 보존하고 필요한 항목만 병합한다([연결·교체 안내](../DEVELOPMENT.md#godot-mcp) 참고) |
 | `addons/godot_ai/` | 기본 활성화된 에디터 MCP 플러그인(export 제외). 업그레이드 시 폴더를 직접 덮어쓰지 말고 에디터 **Godot AI** 독의 **Update**를 실행한 뒤 `.codex/config.toml`·`.mcp.json` 버전 정보도 함께 맞춘다 |
 | `ui/` (`menus`, `dialogs`, `settings`, `loading`, `theme`, `i18n`) | 공통 UI로 유지하되 테마(`default_theme.tres`)와 `ui/i18n/ui.csv` 문구·언어 열은 게임에 맞게 수정 가능 |
 | `scenes/bootstrap.*` | 프로젝트 시작 진입점으로 유지(게임 초기화 로직은 초기화 훅에 작성) |
@@ -78,7 +78,7 @@ Windows·macOS 실기기 빌드, 서명·공증, 스토어 연동 결과는 파�
 
 ## 템플릿 버전 업데이트
 
-1. 현재 적용 버전과 목표 버전 사이의 [CHANGELOG](CHANGELOG.md)에서 브레이킹 체인지 및 `"기존 게임 적용"` 안내를 확인한다.
+1. 현재 적용 버전과 목표 버전 사이의 [변경 기록](CHANGELOG.md)에서 브레이킹 체인지 및 `"기존 게임 적용"` 안내를 확인한다.
 2. 템플릿 저장소에서 두 버전의 공통 프레임워크 변경분만 비교한다(`git diff <old> <new> -- addons/godot_ai autoload core services ui tools scenes tests`).
 3. 게임의 `game/`, `config/game.cfg` 설정값, 사용자 데이터 호환성, 게임 문서를 보존하면서 프레임워크 변경 사항을 병합한다(`config/game.cfg`에는 신규 키만 추가).
 4. `configure.gd`와 공통·게임 회귀 검증을 다시 실행한다.

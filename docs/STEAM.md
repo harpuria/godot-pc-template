@@ -1,4 +1,4 @@
-# 선택적 Steam 연결 안내
+# Steam 연결 안내
 
 템플릿에는 [GodotSteam](https://codeberg.org/godotsteam/godotsteam) GDExtension용 `SteamStoreAdapter`(`services/store/steam_store_adapter.gd`)가 들어 있지만, GodotSteam 플러그인과 Steamworks 재배포 파일은 **저장소에 포함하지 않는다**. 게임 코드는 배포 채널과 무관하게 항상 `App.store`를 호출하며, 실제 Steam 업적·리더보드·오버레이는 아래 [Steam 켜기](#steam-켜기) 절차대로 플러그인을 설치하고 설정을 바꿨을 때 활성화된다. 기본값(`store_enabled=false`, `mode="disabled"`)에서는 Adapter를 등록하지 않고 스토어를 초기화하지 않는다. Debug의 `mode="mock"`에서는 Mock, 그 외에는 `available = false`로 동작한다.
 
