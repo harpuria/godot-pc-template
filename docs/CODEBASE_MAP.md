@@ -1,6 +1,6 @@
-# Codebase Map
+# 코드 지도
 
-AI Agent의 작업 진입 안내서다. 작업 규칙은 [AGENTS.md](../AGENTS.md), 실행 방법은 [README](../README.md)를 따른다.
+어떤 파일을 고쳐야 하는지 찾을 때 먼저 읽는 코드 진입 안내서다. 작업 규칙은 [AI 작업 규칙](../AGENTS.md), 실행 방법은 [README](../README.md)를 따른다.
 
 ## 실행 흐름과 소유권
 
@@ -26,6 +26,7 @@ project.godot
 | 작업 | 먼저 읽을 문서 / 코드 |
 | --- | --- |
 | 새 게임에 적용 / 템플릿 업데이트 | `docs/template/APPLYING.md`, `docs/template/CHANGELOG.md` |
+| 게임 기획·출처·검증 기록 | `docs/game/README.md` |
 | 게임 장면·규칙·데이터 | `game/README.md`, `docs/HOWTO.md`, `game/`; 연결은 `config/game.cfg` |
 | 초기화·hook·서비스 선택 | `docs/ARCHITECTURE.md`, `scenes/bootstrap.gd`, `autoload/app.gd` |
 | 저장 schema·migration | `game/game_init.gd`, `autoload/save_manager.gd` |
@@ -41,8 +42,9 @@ project.godot
 | GodotSteam 설치·Steam Adapter | `tools/install_godotsteam.sh`, `tools/godotsteam.lock`, `services/store/steam_store_adapter.gd`, `config/game.cfg`의 `[steam]` |
 | 게임 이름·버전·저장 위치·bundle | `config/game.cfg`, `tools/configure.gd` |
 | export preset·서명·패키징·업로드 | `docs/DISTRIBUTION.md`, `export_presets.cfg`, `docs/distribution/` |
-| 에디터 MCP 연결·교체 | [README의 연결 절차](../README.md#ai-클라이언트-연결-및-교체), `.codex/config.toml`, `.mcp.json`, `project.godot`의 `editor_plugins/enabled` |
+| 에디터 MCP 연결·교체 | [연결·교체 안내](DEVELOPMENT.md#godot-mcp), `.codex/config.toml`, `.mcp.json`, `project.godot`의 `editor_plugins/enabled` |
 | 회귀 검사·CI | `tools/validate.sh`, `.github/workflows/validate.yml`, `tests/` |
+| 문서 링크·버전 표기 검사 | `tools/check_docs.py` |
 | 게임 규칙 테스트 | `tests/game/*.gd`(`GameTest` 상속), 실행기 `tests/game_tests.gd` |
 | 동작 예제 / 공통 회귀 | `examples/demo/demo.gd`(에디터에서 장면만 실행), `game/main.gd`, `tests/integration.gd`(`tests/fixtures/` 장면과 코드로 만든 음원 사용) |
 | 설정된 첫 장면 진입 | `tests/bootstrap_smoke.gd`가 프로젝트 기본 진입점에서 App 초기화와 실제 전환된 장면을 확인 |
@@ -87,6 +89,8 @@ GODOT=/path/to/Godot tools/validate.sh    # 예: macOS /Applications/Godot.app/C
 
 설정 도구·번역·라이선스 고지를 바꿨다면 `configure.gd`와 `write_engine_notices.gd`, CSV import 후 `project.godot`·`export_presets.cfg`·`ui/i18n/`·`third_party/`가 달라지지 않는지(`git diff`) 확인한다. CI도 이 검사를 한다.
 
+문서를 고쳤다면 `python3 tools/check_docs.py`로 상대 링크와 README의 엔진·템플릿 버전 표기를 확인한다(Python 표준 라이브러리만 사용, CI에서도 실행).
+
 GUI 스크린샷까지 남기려면 `godot --path . --scene res://tests/integration.tscn -- --capture`로 실행한다. 캡처 경로는 로그에 출력된다. 검사는 고유 `/tmp` 저장 경로를 쓰고 캡처 모드가 아니면 정리한다.
 
-공통 회귀 검증은 Windows/macOS 실행 파일, 서명, 스토어 서버 검증을 대신하지 않는다. 실제 결과와 남은 범위는 [template/VALIDATION.md](template/VALIDATION.md)에 기록한다.
+공통 회귀 검증은 Windows/macOS 실행 파일, 서명, 스토어 서버 검증을 대신하지 않는다. 실제 결과와 남은 범위는 [검증 기록](template/VALIDATION.md)에 기록한다.

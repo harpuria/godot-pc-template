@@ -1,4 +1,6 @@
-# Architecture — PC Template 0.2.0
+# 구조와 계약
+
+기준: PC 템플릿 **0.2.0**. `autoload/`, `core/`, `services/`, 공통 `ui/`를 수정하기 전에 읽는 설계 문서다. 일반 사용법은 [자주 하는 작업](HOWTO.md)을 참고한다.
 
 ## 레이어와 책임
 
@@ -16,7 +18,7 @@ Game (game/)
 
 ## 초기화와 수명
 
-Autoload 생성 순서는 [CODEBASE_MAP](CODEBASE_MAP.md)의 실행 흐름을 따른다. 진입 장면인 `bootstrap`은 `App.initialize()` 호출 전에 `app/init_script`(기본값 `game/game_init.gd`) 훅을 먼저 실행하며, 이 훅에서 세이브 스키마·마이그레이션, 재설정 대상 입력 액션, 검증된 스토어 Adapter를 등록한다.
+Autoload 생성 순서는 [코드 지도](CODEBASE_MAP.md)의 실행 흐름을 따른다. 진입 장면인 `bootstrap`은 `App.initialize()` 호출 전에 `app/init_script`(기본값 `game/game_init.gd`) 훅을 먼저 실행하며, 이 훅에서 세이브 스키마·마이그레이션, 재설정 대상 입력 액션, 검증된 스토어 Adapter를 등록한다.
 
 초기화 훅 계약:
 

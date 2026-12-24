@@ -1,32 +1,32 @@
 # godot-pc-template
 
 Project: godot-pc-template  
-Godot: **4.7.2 Standard**  
+Godot: 4.7.2 Standard  
 Language: GDScript  
 Targets: Windows / macOS (Linux는 preset을 직접 추가)  
 Distribution: Steam / itch.io / 단독 배포  
-Template Version: **0.2.0**
+Template Version: 0.2.0
 
-Godot 기반 PC 게임 제작을 바로 시작할 수 있는 공통 템플릿이다. 세이브, 환경 설정, 오디오, 장면 전환, 화면 옵션, 입력 재설정, 일시 정지 메뉴, 종료 확인 기능이 기본 구성되어 있으며, 실제 게임은 `game/` 폴더에 작성한다.
+**Godot 4.7.2 PC 게임용 시작 템플릿**이다.
+세이브, 환경 설정, 오디오, 장면 전환, 화면 옵션, 입력 재설정, 일시 정지 메뉴, 종료 확인 같은 공통 기능을 제공하며 게임 코드는 `game/`에 작성한다.
 
-기본 렌더러는 Compatibility로 2D·3D 게임 모두 바로 시작할 수 있다. 실제 검증 범위는 [검증 기록](docs/template/VALIDATION.md)을 참고한다.
+- **렌더러:** 기본값은 Compatibility이며 2D·3D 게임 모두 바로 시작할 수 있다.
+- **배포:** Windows·macOS용 단독 배포·itch.io·Steam export 프리셋을 제공한다.
+- **Steam:** 연동은 기본으로 꺼져 있고, GodotSteam 플러그인은 필요할 때 설치한다.
+- 실제 검증 범위와 남은 항목은 [검증 기록](docs/template/VALIDATION.md)에 정리했다.
 
 ## 1. 먼저 실행하기
 
-1. [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) **Standard**를 설치한다.
-2. Godot 실행 후 **Import**를 눌러 이 폴더의 `project.godot`를 연다.
-3. **F5**를 눌러 빈 첫 장면(`game/main.tscn`)이 뜨고 `Esc`로 일시 정지 메뉴가 열리면 준비 완료다. 공통 기능 예제는 아래 [공통 기능 둘러보기](#2-공통-기능-둘러보기)에서 따로 실행한다.
+1. [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) **Standard 버전**을 설치한다.
+2. 프로젝트를 내려받는다(ZIP이면 압축 해제).
+3. Godot에서 **Import**를 누른 뒤 폴더 안의 `project.godot`을 선택한다.
+4. **F5**를 누른다.
 
-### AI 클라이언트 연결 및 교체
+빈 첫 장면(`game/main.tscn`)이 뜨고 `Esc`로 일시 정지 메뉴가 열리면 성공이다.
 
-에디터에는 **Godot AI 4.6.2**([업스트림](https://github.com/hi-godot/godot-ai)) MCP 플러그인이 기본 활성화되어 있다. 게임 실행 자체에는 MCP나 별도 Steam 클라이언트가 필요 없다.
+### AI로 편집기 연결하기 (선택)
 
-두 설정 파일은 MCP 서버의 익명 사용 통계(telemetry)를 끈 채 실행한다(`--disable-telemetry`, `GODOT_AI_DISABLE_TELEMETRY=1`). 서버를 AI 클라이언트가 아니라 에디터의 **Godot AI** 독에서 직접 시작할 때는 독 설정에서 telemetry를 한 번 꺼 둔다(사용자별 에디터 설정이라 저장소에 남지 않는다).
-
-1. AI 클라이언트와 Godot 양쪽에서 `uvx`를 실행할 수 있도록 **uv 0.9.25 이상**을 설치한다([설치 안내](https://docs.astral.sh/uv/getting-started/installation/)). 첫 연결 시 플러그인과 같은 버전의 서버를 PyPI에서 내려받는다.
-2. Godot 에디터에서 프로젝트를 연 상태로, **같은 프로젝트 루트**에서 Codex 또는 Claude Code를 실행한다. Codex는 프로젝트 신뢰 후 `.codex/config.toml`을, Claude Code는 프로젝트 MCP 승인 후 `.mcp.json`을 읽으며 두 파일에 기본 stdio 연결 설정이 들어 있다(다른 클라이언트는 **Godot AI → Configure**에서 연결).
-3. 클라이언트에서 `session_manage`(`list`)를 호출해 프로젝트 경로를 확인한다. 기본 포트는 HTTP `8000`, WebSocket `9500`이며, 포트를 바꾸면 두 설정 파일의 `--port`·`--ws-port`도 함께 맞춘다. 플러그인 업데이트 후에는 두 설정 파일의 `--from` 패키지 버전, `--exclude-newer` 시각, `--python` 범위를 새 [`plugin.cfg`](addons/godot_ai/plugin.cfg) 값에 맞춘다.
-4. **다른 MCP로 교체할 때**: **Project → Project Settings → Plugins**에서 Godot AI를 끄고, 클라이언트 설정 파일(`.mcp.json`, 팀 전체 적용 시 `.codex/config.toml`까지 모두)의 `godot-ai` 항목을 새 서버 설정으로 교체한다. 새 MCP가 요구하는 에디터 플러그인을 켜고 클라이언트를 재시작하며, 이전에 독에서 전역 등록한 내역이 있다면 해당 클라이언트에서 함께 제거한다.
+기본 Godot MCP로 **Godot AI 4.6.2**(에디터 플러그인 + Codex·Claude Code 설정, 포트 8000)를 포함한다. `uvx` 환경에서 프로젝트를 Godot로 열고 같은 폴더에서 클라이언트를 실행한 뒤 프로젝트 MCP를 승인하면 연결된다. 게임 실행에는 필요 없다([연결·교체 안내](docs/DEVELOPMENT.md#godot-mcp)).
 
 ## 2. 공통 기능 둘러보기
 
@@ -53,7 +53,7 @@ Godot 기반 PC 게임 제작을 바로 시작할 수 있는 공통 템플릿이
 
 ## 3. 내 게임 시작하기
 
-1. [템플릿 적용 절차](docs/template/APPLYING.md)에 따라 새 게임 저장소를 생성한다.
+1. [템플릿 적용 절차](docs/template/APPLYING.md)에 따라 새 게임 저장소를 생성하고, [게임 문서](docs/game/README.md)에 기획과 템플릿 출처를 적는다.
 2. [`config/game.cfg`](config/game.cfg)의 `[app]` 항목을 게임 정보에 맞게 수정한다(첫 장면은 기본으로 골격인 `game/main.tscn`을 가리킨다).
 
 ```ini
@@ -78,7 +78,7 @@ godot --headless --path . --script res://tools/configure.gd
 
 입력 액션 추가, 세이브 스키마 변경, 다국어 번역, 아이콘 교체 등 단계별 가이드는 [자주 하는 작업](docs/HOWTO.md)에 정리되어 있다.
 
-## 4. PC 실행 파일 만들기
+## 4. 빌드와 배포
 
 **Editor → Manage Export Templates**에서 **4.7.2** export templates를 설치하면 **Project → Export**에서 아래 6개 프리셋을 바로 사용할 수 있다.
 
@@ -91,9 +91,21 @@ godot --headless --path . --script res://tools/configure.gd
 - **Windows**: `x86_64` 실행 파일과 `.pck`가 생성되며, 폴더 안의 파일을 함께 배포한다.
 - **macOS**: Intel·Apple Silicon 공용 Universal `.app`이 담긴 `.zip`이 생성된다.
 - Linux·Steam Deck 빌드가 필요하면 [배포 안내](docs/DISTRIBUTION.md#linux--steam-deck-선택)에 따라 preset을 직접 추가한다.
-- 처음 export하기 전에 [3단계의 `configure.gd`](#3-내-게임-시작하기)를 한 번 실행해 `build/` 출력 폴더를 생성해야 한다.
+- 처음 export하기 전에 [3장의 `configure.gd`](#3-내-게임-시작하기)를 한 번 실행해 `build/` 출력 폴더를 생성해야 한다.
 
 **Steam 연동은 기본으로 꺼져 있다.** GodotSteam용 Adapter가 들어 있고, 플러그인은 `tools/install_godotsteam.sh`로 설치한 뒤 설정을 바꿔 켠다([Steam 켜기](docs/STEAM.md#steam-켜기)). 플러그인 없이 빌드한 Release도 로컬 게임으로 정상 동작한다. macOS 프리셋은 로컬 테스트용 ad-hoc 서명 상태이므로 공개 배포 전 서명·공증은 [배포 안내](docs/DISTRIBUTION.md)를 따른다.
+
+## 5. 검증하기
+
+코드나 설정을 바꾼 뒤 저장소 루트에서 실행한다. 검사별 통과 조건은 [변경 후 검증](docs/CODEBASE_MAP.md#변경-후-검증)에 있다.
+
+```bash
+tools/validate.sh         # headless 회귀 검사와 게임 규칙 테스트
+tools/validate.sh --gui   # 창 환경에서 화면 검사까지 추가 실행
+python3 tools/check_docs.py   # 문서 링크·버전 표기 검사
+```
+
+`godot`이 `PATH`에 없으면 `GODOT=/path/to/Godot tools/validate.sh`로 실행 파일을 지정한다. 이 검사는 Windows·macOS 실행 파일, 서명, 스토어 서버 검증을 대신하지 않는다.
 
 ## 문제 해결
 
@@ -111,6 +123,8 @@ godot --headless --path . --script res://tools/configure.gd
 
 ## Dependency BOM
 
+고정 버전 목록이다. 버전은 자동으로 올리지 않는다.
+
 | 구성 요소 | 버전 / 상태 |
 | --- | --- |
 | Godot / 내장 GDScript | **4.7.2** 고정, MIT |
@@ -125,14 +139,31 @@ godot --headless --path . --script res://tools/configure.gd
 
 ## 문서 안내
 
-게임 개발 가이드:
+**개발 안내**
 
-- [자주 하는 작업](docs/HOWTO.md): 입력 액션 추가, 일시 정지·종료, 세이브 마이그레이션, 번역, 아이콘 교체
-- [개발 참고](docs/DEVELOPMENT.md): 요구 환경, 폴더 구조, 핵심 용어, `config/game.cfg` 설정 표
-- [게임 폴더 안내](game/README.md) · [설계 설명](docs/ARCHITECTURE.md)
-- [PC 배포 안내](docs/DISTRIBUTION.md) · [Steam 연결 안내](docs/STEAM.md)
+| 문서 | 내용 |
+| --- | --- |
+| [개발 안내](docs/DEVELOPMENT.md) | 요구 환경, 폴더 구조, 용어, Godot MCP, `config/game.cfg` 설정 표 |
+| [자주 하는 작업](docs/HOWTO.md) | 입력 액션, 일시 정지·종료, 세이브 마이그레이션, 번역, 아이콘 교체 |
+| [게임 문서](docs/game/README.md) | 파생 게임의 기획·출처·결정·검증 기록(게임 작업 전 작성) |
+| [게임 폴더 안내](game/README.md) | `game/` 폴더 구성, 게임 규칙 테스트, 초기화 훅 |
 
-템플릿 관리 및 기록:
+**플랫폼·배포**
 
-- [템플릿 적용 절차](docs/template/APPLYING.md) · [변경 기록](docs/template/CHANGELOG.md) · [검증 기록](docs/template/VALIDATION.md)
-- [코드 안내서](docs/CODEBASE_MAP.md) · [AI 작업 규칙](AGENTS.md)
+| 문서 | 내용 |
+| --- | --- |
+| [PC 배포 안내](docs/DISTRIBUTION.md) | export 프리셋, 서명·공증, 스토어 업로드, 출시 점검표 |
+| [Steam 연결 안내](docs/STEAM.md) | `App.store` API, GodotSteam 설치·설정, Steam Cloud |
+| [SteamPipe 업로드 예시](docs/distribution/README.md) | 빌드 업로드용 VDF 예시 |
+
+**구조·템플릿 관리**
+
+| 문서 | 내용 |
+| --- | --- |
+| [코드 지도](docs/CODEBASE_MAP.md) | 작업별 시작 파일, 설정 전파, 검증 명령 |
+| [구조와 계약](docs/ARCHITECTURE.md) | 초기화·저장·입력·일시 정지 등 공통 계층의 설계 규칙 |
+| [의존성과 라이선스](docs/DEPENDENCIES.md) | 버전, 출처, 라이선스 고지 방법 |
+| [템플릿 적용 절차](docs/template/APPLYING.md) | 새 게임 적용, 출처 기록, 버전 업데이트 |
+| [변경 기록](docs/template/CHANGELOG.md) | 템플릿 버전별 변경 내용 |
+| [검증 기록](docs/template/VALIDATION.md) | 실제 검증 범위와 남은 항목 |
+| [AI 작업 규칙](AGENTS.md) | AI 에이전트가 따르는 저장소 지침 |

@@ -1,6 +1,6 @@
 # 템플릿 적용 절차
 
-이 템플릿으로 새 게임을 시작하거나, 기존 프로젝트에 이식하거나, 상위 템플릿 버전을 반영할 때 따르는 안내서다. 게임 고유 설계·검증 문서는 `docs/` 루트에 작성하고, `docs/template/` 폴더는 템플릿 출처 및 변경 기록용으로 유지한다.
+이 템플릿으로 새 게임을 시작하거나, 기존 프로젝트에 이식하거나, 상위 템플릿 버전을 반영할 때 따르는 안내서다. 게임 고유 설계·검증 문서는 `docs/game/`에 작성하고, `docs/template/` 폴더는 템플릿 출처 및 변경 기록용으로 유지한다.
 
 템플릿 저장소: <https://github.com/harpuria/godot-pc-template>
 
@@ -31,7 +31,7 @@ rsync -a --ignore-existing --exclude .git --exclude .godot --exclude build --exc
 | 파일 / 경로 | 병합 및 유지 기준 |
 | --- | --- |
 | `autoload/`, `core/`, `services/`, `tools/` | 공통 프레임워크로 그대로 유지 |
-| `.codex/config.toml`, `.mcp.json` | 새 게임은 프로젝트 단위 Godot AI 연결을 그대로 사용한다. 기존 게임은 쓰던 MCP 설정을 보존하고 필요한 항목만 병합한다([연결 및 교체](../../README.md#ai-클라이언트-연결-및-교체) 참고) |
+| `.codex/config.toml`, `.mcp.json` | 새 게임은 프로젝트 단위 Godot AI 연결을 그대로 사용한다. 기존 게임은 쓰던 MCP 설정을 보존하고 필요한 항목만 병합한다([연결·교체 안내](../DEVELOPMENT.md#godot-mcp) 참고) |
 | `addons/godot_ai/` | 기본 활성화된 에디터 MCP 플러그인(export 제외). 업그레이드 시 폴더를 직접 덮어쓰지 말고 에디터 **Godot AI** 독의 **Update**를 실행한 뒤 `.codex/config.toml`·`.mcp.json` 버전 정보도 함께 맞춘다 |
 | `ui/` (`menus`, `dialogs`, `settings`, `loading`, `theme`, `i18n`) | 공통 UI로 유지하되 테마(`default_theme.tres`)와 `ui/i18n/ui.csv` 문구·언어 열은 게임에 맞게 수정 가능 |
 | `scenes/bootstrap.*` | 프로젝트 시작 진입점으로 유지(게임 초기화 로직은 초기화 훅에 작성) |
@@ -42,6 +42,7 @@ rsync -a --ignore-existing --exclude .git --exclude .godot --exclude build --exc
 | `config/game.cfg` | 게임 고유 메타데이터 및 옵션으로 수정 |
 | `AGENTS.md` / `CLAUDE.md` | 공통 작업 규칙을 프로젝트 지침에 병합(`CLAUDE.md`의 `@AGENTS.md` 참조 유지) |
 | `README.md` | 게임 소개 문서로 개편 가능(단, Dependency BOM과 주요 문서 링크는 유지) |
+| `docs/game/` | 게임 기획·출처·검증 기록. 새 게임은 양식을 채우고, 업데이트할 때 덮어쓰지 않는다 |
 | `docs/*.md`, `docs/distribution/` | 프레임워크 레퍼런스 및 SteamPipe 예시로 유지 |
 | `docs/template/` | 템플릿 출처·변경·검증 기록으로 유지 |
 | `third_party/`, `.github/`, `.gitignore`, `.gitattributes`, `.editorconfig`, `.godot-version` | 라이선스 고지·CI·Git 제외 규칙·고정 엔진 버전 기준으로 유지 |
@@ -63,23 +64,18 @@ godot --headless --path . --script res://tools/configure.gd
 
 ## 4. 출처 기록
 
-파생 게임의 `AGENTS.md` **Project information** 절에 적용한 템플릿 출처를 기록한다(제외하거나 수정한 프레임워크 파일이 있다면 함께 명시).
-
-```text
-Template: godot-pc-template 0.2.0, source https://github.com/harpuria/godot-pc-template,
-tag <tag or none>, commit <git rev-parse HEAD 결과>, applied <YYYY-MM-DD>.
-```
+[게임 문서](../game/README.md)의 **출처** 표에 템플릿 저장소, 버전·태그, 커밋 해시(`git rev-parse HEAD` 결과), 적용 날짜를 기록한다. 제외하거나 수정한 프레임워크 파일이 있다면 같은 표에 적는다.
 
 ## 5. 검증
 
 [변경 후 검증](../CODEBASE_MAP.md#변경-후-검증) 스크립트를 실행한 뒤 에디터에서 **F5**로 첫 장면 진입과 초기화 훅 동작을 확인한다. 공통 회귀 테스트는 `init_script` 통과 여부를 확인한 뒤 독립된 테스트 기준값으로 프레임워크 계약을 검증하므로, `config/game.cfg`와 `game/game_init.gd`를 게임용으로 바꾸거나 `examples/`를 지워도 그대로 통과한다(게임 고유 규칙 테스트는 별도 추가).
 
-Windows·macOS 실기기 빌드, 서명·공증, 스토어 연동 결과는 파생 게임의 `docs/VALIDATION.md` 등에 직접 기록하며, 템플릿의 검증 기록으로 대체하지 않는다.
+Windows·macOS 실기기 빌드, 서명·공증, 스토어 연동 결과는 파생 게임의 [게임 문서](../game/README.md)에 직접 기록하며, 템플릿의 검증 기록으로 대체하지 않는다.
 
 ## 템플릿 버전 업데이트
 
-1. 현재 적용 버전과 목표 버전 사이의 [CHANGELOG](CHANGELOG.md)에서 브레이킹 체인지 및 `"기존 게임 적용"` 안내를 확인한다.
+1. 현재 적용 버전과 목표 버전 사이의 [변경 기록](CHANGELOG.md)에서 브레이킹 체인지 및 `"기존 게임 적용"` 안내를 확인한다.
 2. 템플릿 저장소에서 두 버전의 공통 프레임워크 변경분만 비교한다(`git diff <old> <new> -- addons/godot_ai autoload core services ui tools scenes tests`).
-3. 게임의 `game/`, `config/game.cfg` 설정값, 사용자 데이터 호환성, 게임 문서를 보존하면서 프레임워크 변경 사항을 병합한다(`config/game.cfg`에는 신규 키만 추가).
+3. 게임의 `game/`, `docs/game/`, `config/game.cfg` 설정값, 사용자 데이터 호환성, 게임 문서를 보존하면서 프레임워크 변경 사항을 병합한다(`config/game.cfg`에는 신규 키만 추가).
 4. `configure.gd`와 공통·게임 회귀 검증을 다시 실행한다.
-5. `AGENTS.md`에 기록된 템플릿 버전·태그·커밋 해시·적용 일자를 갱신한다.
+5. [게임 문서](../game/README.md)의 출처 표에서 템플릿 버전·태그·커밋 해시·적용 일자를 갱신한다. 예전 버전에서 `AGENTS.md`에 적어 둔 출처가 있으면 이 표로 옮긴다.

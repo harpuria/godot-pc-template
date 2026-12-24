@@ -1,6 +1,6 @@
-# 개발 참고
+# 개발 안내
 
-첫 실행은 [README](../README.md), 기능별 구현 가이드는 [자주 하는 작업](HOWTO.md)을 참고한다. 이 문서는 요구 환경, 디렉터리 구조, 핵심 용어, `config/game.cfg` 설정 키를 빠르게 찾아보는 레퍼런스다(모든 경로·명령은 저장소 루트 기준).
+첫 실행은 [README](../README.md), 기능별 구현 가이드는 [자주 하는 작업](HOWTO.md)을 참고한다. 이 문서는 요구 환경, 디렉터리 구조, Godot MCP 연결, 핵심 용어, `config/game.cfg` 설정 키를 빠르게 찾아보는 레퍼런스다(모든 경로·명령은 저장소 루트 기준).
 
 ## 요구 환경
 
@@ -27,16 +27,28 @@ game/                    게임 전용 코드·리소스 (main.tscn 첫 장면 �
 scenes/                  bootstrap 진입점
 config/game.cfg          공개 게임 메타데이터·런타임 설정
 default_bus_layout.tres  Master / BGM / SFX / UI 오디오 버스 구성
-tools/                   설정 동기화(configure.gd), 회귀 검증(validate.sh), 라이선스 고지 생성 스크립트
+tools/                   설정 동기화(configure.gd), 회귀 검증(validate.sh), 라이선스 고지 생성, 문서 링크·버전 표기 검사(check_docs.py)
 tests/                   공통 통합 테스트, 실패 주입 픽스처, 게임 규칙 테스트(tests/game/)
 third_party/             엔진·서드파티 라이선스 고지문
 docs/                    개발·설계·배포 가이드
 examples/demo/           공통 기능 예제 장면·음원 (게임·테스트와 무관, 지워도 됨, export 기본 제외)
+docs/game/               게임 기획·결정·검증 기록 양식 (파생 게임이 채움)
 docs/template/           템플릿 적용 절차·변경 이력·검증 기록
 docs/distribution/       SteamPipe 업로드 VDF 예시
 .github/workflows/       GitHub Actions CI (Linux headless·Xvfb GUI, macOS headless 회귀 및 산출물 일관성 검사)
 build/                   로컬 빌드·검증 출력 폴더 (Git 제외)
 ```
+
+## Godot MCP
+
+에디터에는 **Godot AI 4.6.2**([업스트림](https://github.com/hi-godot/godot-ai)) MCP 플러그인이 기본 활성화되어 있다. 게임 실행 자체에는 MCP나 별도 Steam 클라이언트가 필요 없다.
+
+클라이언트 설정 파일 두 개(`.codex/config.toml`, `.mcp.json`)는 MCP 서버의 익명 사용 통계(telemetry)를 끈 채 실행한다(`--disable-telemetry`, `GODOT_AI_DISABLE_TELEMETRY=1`). 서버를 AI 클라이언트가 아니라 에디터의 **Godot AI** 독에서 직접 시작할 때는 독 설정에서 telemetry를 한 번 꺼 둔다(사용자별 에디터 설정이라 저장소에 남지 않는다).
+
+1. AI 클라이언트와 Godot 양쪽에서 `uvx`를 실행할 수 있도록 **uv 0.9.25 이상**을 설치한다([설치 안내](https://docs.astral.sh/uv/getting-started/installation/)). 첫 연결 시 플러그인과 같은 버전의 서버를 PyPI에서 내려받는다.
+2. Godot 에디터에서 프로젝트를 연 상태로, **같은 프로젝트 루트**에서 Codex 또는 Claude Code를 실행한다. Codex는 프로젝트 신뢰 후 `.codex/config.toml`을, Claude Code는 프로젝트 MCP 승인 후 `.mcp.json`을 읽으며 두 파일에 기본 stdio 연결 설정이 들어 있다(다른 클라이언트는 **Godot AI → Configure**에서 연결).
+3. 클라이언트에서 `session_manage`(`list`)를 호출해 프로젝트 경로를 확인한다. 기본 포트는 HTTP `8000`, WebSocket `9500`이며, 포트를 바꾸면 두 설정 파일의 `--port`·`--ws-port`도 함께 맞춘다. 플러그인 업데이트 후에는 두 설정 파일의 `--from` 패키지 버전, `--exclude-newer` 시각, `--python` 범위를 새 [`plugin.cfg`](../addons/godot_ai/plugin.cfg) 값에 맞춘다.
+4. **다른 MCP로 교체할 때**: **Project → Project Settings → Plugins**에서 Godot AI를 끄고, 클라이언트 설정 파일(`.mcp.json`, 팀 전체 적용 시 `.codex/config.toml`까지 모두)의 `godot-ai` 항목을 새 서버 설정으로 교체한다. 새 MCP가 요구하는 에디터 플러그인을 켜고 클라이언트를 재시작하며, 이전에 독에서 전역 등록한 내역이 있다면 해당 클라이언트에서 함께 제거한다.
 
 ## 용어
 
@@ -97,7 +109,7 @@ godot --headless --path . --script res://tools/configure.gd
 | `user://settings.cfg` | `Settings` | 음량·언어·화면 옵션 및 게임별 추가 환경 설정 |
 | `user://input.cfg` | `InputManager` | 사용자 재설정 키·패드 바인딩 |
 
-`user://`는 `data_directory` 기준 OS별 표준 사용자 폴더에 매핑된다(Windows `%APPDATA%\<data_directory>`, macOS `~/Library/Application Support/<data_directory>`, Linux `~/.local/share/<data_directory>`). 파일 손상 시 원본을 덮어쓰지 않고 보존하며, 상세 복구 규칙은 [설계 설명](ARCHITECTURE.md#저장-데이터와-설정)을 참고한다.
+`user://`는 `data_directory` 기준 OS별 표준 사용자 폴더에 매핑된다(Windows `%APPDATA%\<data_directory>`, macOS `~/Library/Application Support/<data_directory>`, Linux `~/.local/share/<data_directory>`). 파일 손상 시 원본을 덮어쓰지 않고 보존하며, 상세 복구 규칙은 [구조와 계약](ARCHITECTURE.md#저장-데이터와-설정)을 참고한다.
 
 ## 화면 해상도와 스케일링
 
